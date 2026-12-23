@@ -2,8 +2,8 @@ name: Vigilancia de brechas en Ecuador
 
 on:
   schedule:
-    # Todos los días a las 13:00 UTC (08:00 hora de Ecuador)
-    - cron: '0 13 * * *'
+    # Cada 6 horas (00:00, 06:00, 12:00, 18:00 UTC) para cubrir la ventana móvil (~16h) de feeds RSS de Bluesky
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Ejecutar vigilancia de fuentes públicas (Ransomware.live EC, SPDP, EcuCERT)
+      - name: Ejecutar vigilancia de fuentes públicas (Ransomware.live EC, RSS abiertos, SPDP, EcuCERT)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/vigilancia.mjs
+        run: node scripts/vigilancia.mjs --verbose
