@@ -22,37 +22,29 @@ interface Props {
   company?: string
   imagePath?: string
   dataset?: { periodo: string; fuentes: string[]; licencia: string; archivos: [string, string][] }
-  /** Incluye el script de transición del logo en listas y portada. */
   transiciones?: boolean
-  /** Define el sprite SVG compartido para los iconos repetidos en listas. */
   sprite?: boolean
 }
 
 const { title, description, noindex, article, items, revision, dataset, transiciones, sprite } = Astro.props
 const { company, modified = revision, imagePath } = Astro.props
-const origin = Astro.site!.origin
+const origin = Astro.url.origin || Astro.site!.origin
 const home = Astro.url.pathname === '/'
 const absolute = (path: string) => origin + path
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
 const canonical = absolute(path)
-const image = absolute(home ? '/registro.png' : '/og' + (imagePath ?? path).slice(0, -1) + '.png')
+const image = absolute(home ? '/og/brechas.png' : '/og' + (imagePath ?? path).slice(0, -1) + '.png')
 const imageAlt = home
-  ? 'brechas.es · Registro público de brechas de seguridad y exposición de datos personales en España'
+  ? 'brechas.ec · Registro público de brechas de seguridad y exposición de datos personales en Ecuador'
   : article
     ? article.company + ' · ' + article.headline
     : title
 const publisher = {
   '@type': 'Organization',
   '@id': absolute('/#organizacion'),
-  name: 'brechas.es',
+  name: 'brechas.ec',
   url: absolute('/'),
   logo: absolute('/icon.svg'),
-  founder: {
-    '@type': 'Person',
-    name: autor.nombre,
-    alternateName: 'midudev',
-    sameAs: [autor.linkedin, autor.github],
-  },
 }
 const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
@@ -70,9 +62,9 @@ const nested =
 const site = {
   '@type': 'WebSite',
   '@id': absolute('/#website'),
-  name: 'brechas.es',
+  name: 'brechas.ec',
   url: absolute('/'),
-  inLanguage: 'es-ES',
+  inLanguage: 'es-EC',
   publisher: { '@id': publisher['@id'] },
 }
 const page = {
@@ -80,7 +72,7 @@ const page = {
   name: title,
   description,
   url: canonical,
-  inLanguage: 'es-ES',
+  inLanguage: 'es-EC',
   isPartOf: { '@id': site['@id'] },
   publisher: { '@id': publisher['@id'] },
   ...(modified && { dateModified: modified }),
@@ -93,7 +85,7 @@ const page = {
     '@id': canonical + '#article',
     headline: article.headline,
     author: { '@id': publisher['@id'] },
-    articleSection: 'Brechas de seguridad',
+    articleSection: 'Brechas de seguridad en Ecuador',
     ...(article.sources.length && { citation: article.sources }),
     mainEntityOfPage: canonical,
     image,
@@ -116,11 +108,11 @@ const page = {
       url: canonical,
       name: title,
       description,
-      inLanguage: 'es-ES',
+      inLanguage: 'es-EC',
       isAccessibleForFree: true,
       license: dataset.licencia,
-      creator: { '@type': 'Organization', name: 'Agencia Española de Protección de Datos' },
-      spatialCoverage: 'España',
+      creator: { '@type': 'Organization', name: 'brechas.ec (compilación de fuentes públicas de Ecuador)' },
+      spatialCoverage: 'Ecuador',
       temporalCoverage: dataset.periodo,
       isBasedOn: dataset.fuentes,
       distribution: dataset.archivos.map(([encodingFormat, url]) => ({
@@ -172,15 +164,15 @@ const pie: [string, [string, string][]][] = [
       ['Brechas', '/brechas/'],
       ['Empresas', '/empresas/'],
       ['Proveedores', '/proveedores/'],
-      ['Sanciones', '/sanciones/'],
-      ['Plazos', '/plazos/'],
+      ['Sanciones SPDP', '/sanciones/'],
+      ['Plazos LOPDP', '/plazos/'],
       ['Estadísticas', '/estadisticas/'],
     ],
   ],
   [
     'Para ti',
     [
-      ['Guías', '/guias/'],
+      ['Guías Ecuador', '/guias/'],
       ['Mis empresas', '/mis-empresas/'],
       ['Canal RSS', '/rss.xml'],
     ],
@@ -196,15 +188,15 @@ const pie: [string, [string, string][]][] = [
   [
     'Colabora',
     [
-      ['Avisar de una brecha', '/avisar/'],
-      ['Código fuente', 'https://github.com/midudev/brechas.es'],
+      ['Avisar o rectificar', '/avisar/'],
+      ['Código fuente', autor.github],
     ],
   ],
 ]
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es-EC">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -224,14 +216,14 @@ const pie: [string, [string, string][]][] = [
       <>
         <link rel="canonical" href={canonical} />
         <meta name="robots" content="max-image-preview:large" />
-        <link rel="alternate" type="application/rss+xml" title="Últimas brechas · brechas.es" href={absolute('/rss.xml')} />
+        <link rel="alternate" type="application/rss+xml" title="Últimas brechas · brechas.ec" href={absolute('/rss.xml')} />
         {dataset?.archivos.map(([type, url]) => (
           <link rel="alternate" type={type} href={absolute(url)} />
         ))}
         {article && modified && <meta property="article:modified_time" content={modified} />}
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={site.name} />
-        <meta property="og:locale" content="es_ES" />
+        <meta property="og:locale" content="es_EC" />
         <meta property="og:type" content={article ? 'article' : 'website'} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
@@ -279,7 +271,7 @@ const pie: [string, [string, string][]][] = [
       ) : (
         <a href="/" class="brand">
           <Huella id="huella-g" width={30} height={32} />
-          brechas.es
+          brechas.ec
         </a>
       )}
       <nav aria-label="Principal">
@@ -348,9 +340,9 @@ const pie: [string, [string, string][]][] = [
             >
               <use href="#huella-g" />
             </svg>
-            brechas.es
+            brechas.ec
           </a>
-          <p>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</p>
+          <p>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en Ecuador</p>
         </div>
         <nav aria-label="Pie de página">
           {pie.map(([titulo, enlaces]) => (
@@ -375,8 +367,8 @@ const pie: [string, [string, string][]][] = [
           ))}
         </nav>
         <p class="credito">
-          Creado por <a href="/criterios/#responsable">midudev</a>, sin patrocinadores. Esta web no usa
-          cookies, salvo <a href="/criterios/#cookies">la de seguridad del formulario de avisos</a>.
+          Iniciativa ciudadana independiente para Ecuador, basada en el código abierto de{' '}
+          <Externo href={autor.upstream}>brechas.es</Externo> (licencia MIT). Sin patrocinadores ni cookies de rastreo.
         </p>
       </div>
     </footer>

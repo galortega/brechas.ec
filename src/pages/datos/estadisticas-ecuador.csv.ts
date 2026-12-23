@@ -1,0 +1,6 @@
+import { csv } from '../../data/ecuador-descargas'
+
+export const prerender = true
+
+export const GET = () =>
+  new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })

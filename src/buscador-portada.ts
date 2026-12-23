@@ -195,18 +195,4 @@ document.addEventListener('keydown', (event) => {
   }
 })
 
-// Carga la interactividad de la gráfica solo cuando el visitante se acerca a «El contexto, en cifras».
-const grafica = document.querySelector('.columnas')
-if (grafica) {
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      if (!entradas.some((e) => e.isIntersecting)) return
-      observador.disconnect()
-      void import('./graficas').then((m) => m.iniciarGraficas())
-    },
-    { rootMargin: '250px 0px' },
-  )
-  observador.observe(grafica)
-}
-
 export {}

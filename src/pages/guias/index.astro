@@ -14,18 +14,18 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
 ---
 
 <Layout
-  title="Qué hacer si se han filtrado tus datos"
-  description="Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa."
+  title="Qué hacer si se filtraron tus datos en Ecuador"
+  description="Guías prácticas para Ecuador según el dato expuesto: cédula o RUC, cuenta bancaria, tarjeta, contraseña, teléfono o salud."
 >
   <article>
     <a class="back" href="/">
       <Icon name="back" />
       Portada
     </a>
-    <h1>Qué hacer si se han filtrado tus datos</h1>
+    <h1>Qué hacer si se filtraron tus datos</h1>
     <p>
-      Depende de qué haya salido. Elige el dato y sigue los pasos por orden: los primeros son los más
-      urgentes.
+      Depende de qué haya quedado expuesto. Elige la categoría y sigue los pasos en orden, adaptados a las
+      instituciones y normativa del Ecuador (LOPDP, SPDP, EcuCERT y Superintendencia de Bancos).
     </p>
     <ul class="lista-guias">
       {datos.map((d) => (
@@ -33,7 +33,7 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
           <a href={datosConGuia[d].ruta}>
             <strong>{datosConGuia[d].nombre}</strong>
             <span>
-              Aparece en {casos(d)} {casos(d) === 1 ? 'brecha' : 'brechas'} del registro
+              Aparece en {casos(d)} {casos(d) === 1 ? 'ficha' : 'fichas'} del registro
             </span>
             <Icon name="arrow" />
           </a>
@@ -43,27 +43,23 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
     <h2>En cualquier caso</h2>
     <ul>
       <li>
-        <strong>Comprueba el aviso.</strong> Los estafadores también envían correos falsos sobre brechas
-        reales. No pulses sus enlaces: entra tú en la web de la empresa o búscala en{' '}
+        <strong>Comprueba el aviso.</strong> Los estafadores aprovechan brechas reales para lanzar mensajes
+        falsos por WhatsApp, SMS o correo. Entra tú manualmente en el sitio oficial o consulta{' '}
         <a href="/brechas/">el registro</a>.
       </li>
       <li>
-        <strong>Guárdalo.</strong> Sirve como prueba si alguien usa tus datos más adelante.
+        <strong>Guarda las pruebas.</strong> Conserva correos, capturas y comprobantes como respaldo ante tu
+        banco, la SPDP o la Fiscalía.
       </li>
       <li>
-        <strong>No te fíes de las prisas.</strong> Los datos filtrados se siguen usando meses o años
-        después, así que las llamadas y los mensajes falsos pueden llegar más tarde.
-      </li>
-      <li>
-        <strong>Pide ayuda.</strong> Llama al <a href="tel:017">017</a>, la{' '}
-        <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">
-          línea gratuita de INCIBE
-        </Externo>.
+        <strong>Canales oficiales en Ecuador.</strong> Puedes reportar campañas e incidentes informáticos al{' '}
+        <Externo href="https://www.ecucert.gob.ec/">EcuCERT de ARCOTEL</Externo> y ejercer reclamos de datos
+        personales ante la <Externo href="https://www.spdp.gob.ec/">SPDP</Externo>.
       </li>
     </ul>
     <Pregunta />
     <a class="history" href="/mis-empresas/">
-      Mira las brechas de las empresas de las que eres cliente <Icon name="arrow" />
+      Revisa las brechas de las entidades de las que eres cliente <Icon name="arrow" />
     </a>
   </article>
 </Layout>

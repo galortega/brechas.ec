@@ -2,77 +2,62 @@
 import '../styles/cifras.css'
 import Barras from './Barras.astro'
 import Claves from './Claves.astro'
-import Columnas from './Columnas.astro'
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
-import { portadaAepd } from 'virtual:aepd-portada'
-import { decimal, descargas, numero } from '../data/aepd-formato'
+import { portadaEcuador } from 'virtual:ecuador-portada'
+import { descargasEcuador } from '../data/ecuador-descargas'
 
-const { mes, mesSolo, year, previo, veces, url, formulario, medios, severidad, notificaciones } = portadaAepd
+const { delitosTicAnual, ransomwareSectores, gruposActivos, resumen } = portadaEcuador
+const totalSectores = ransomwareSectores.reduce((s, [, v]) => s + v, 0)
+const totalGrupos = gruposActivos.reduce((s, [, v]) => s + v, 0)
+const maxDelitos = Math.max(...delitosTicAnual.map((d) => d.valor))
 ---
 
 <section class="cifras contexto" aria-labelledby="contexto">
-  <h2 id="contexto">El contexto, en cifras</h2>
+  <h2 id="contexto">El contexto en Ecuador, en cifras</h2>
   <p class="entradilla">
-    {veces > 1 ? (
-      <>
-        De enero a {mesSolo} de {year}, la Agencia Española de Protección de Datos (AEPD) recibió{' '}
-        <strong>
-          {decimal(veces)} veces las notificaciones de todo {previo}
-        </strong>
-        .
-      </>
-    ) : (
-      <>
-        Brechas notificadas a la <strong>Agencia Española de Protección de Datos (AEPD)</strong>.
-      </>
-    )}
+    Mientras la SPDP consolida la publicación periódica tras la Norma Técnica{' '}
+    <strong>SPDP-SPD-2026-0040-R</strong>, compilamos las fuentes públicas oficiales y de monitoreo abiertas
+    en Ecuador: denuncias TIC del Ministerio del Interior, sanciones de la SPDP y actividad en Ransomware.live.
   </p>
   <Claves />
-  <figure class="grafica">
-    <h3>Notificaciones de brechas al mes</h3>
-    <p class="aclaracion">
-      Bajo cada año, su total. {year} llega hasta {mesSolo}.
-    </p>
-    <Columnas
-      serie={notificaciones}
-      etiqueta="Notificaciones de brechas al mes"
-      unidad="notificaciones"
-      formato={numero}
-    />
-    <p class="aclaracion">
-      Cuando falla un proveedor, cada organización afectada puede enviar su propia notificación.{' '}
-      <a href="/estadisticas/#lectura">Cómo leer estos datos</a>
-    </p>
-  </figure>
   <div class="pareja">
     <figure class="grafica">
-      <h3>Cómo se producen</h3>
-      <p class="aclaracion">Las cinco vías más citadas en {mes}.</p>
-      <Barras datos={medios} total={formulario} />
+      <h3>Denuncias por delitos con uso de TIC (2022–2025)</h3>
       <p class="aclaracion">
-        Una misma notificación puede indicar varias vías, así que los porcentajes suman más de 100.
+        Total acumulado: {resumen.denunciasTicTotal.toLocaleString('es-EC')} denuncias oficiales (Ministerio del
+        Interior).
       </p>
-    </figure>
-    <figure class="grafica">
-      <h3>Gravedad para las personas</h3>
-      <p class="aclaracion">Según la organización que notifica.</p>
       <Barras
-        datos={severidad}
-        total={formulario}
-        clase={(_, i) => (i < 3 ? 'nivel' + i : i === 3 ? 'neutro' : 'desconocido')}
+        datos={delitosTicAnual.map((d) => [d.periodo, d.valor])}
+        total={resumen.denunciasTicTotal}
+        maximo={maxDelitos}
       />
     </figure>
+    <figure class="grafica">
+      <h3>Reivindicaciones de ransomware por sector</h3>
+      <p class="aclaracion">
+        Distribución estimada sobre {totalSectores} registros con etiqueta Ecuador en Ransomware.live.
+      </p>
+      <Barras datos={ransomwareSectores} total={totalSectores} />
+    </figure>
   </div>
+  <figure class="grafica">
+    <h3>Grupos de ransomware con mayor actividad atribuida en Ecuador</h3>
+    <p class="aclaracion">
+      Reivindicaciones publicadas en sitios de filtraciones (no todas cuentan con confirmación oficial).
+    </p>
+    <Barras datos={gruposActivos} total={totalGrupos} />
+  </figure>
   <a class="mas" href="/estadisticas/">
-    Ver todas las estadísticas <Icon name="arrow" size={17} />
+    Ver todas las estadísticas y fuentes <Icon name="arrow" size={17} />
   </a>
   <p class="fuente">
-    <Externo href={url}>Fuente: informe de la AEPD de {mes} (PDF)</Externo>
-    <a href={descargas.csv} download>
+    <Externo href="https://www.spdp.gob.ec/prensa/">Fuentes: SPDP, Ministerio del Interior y Ransomware.live</Externo>
+    <a href={descargasEcuador.csv} download>
       Descargar CSV
     </a>
-    <a href={descargas.json} download>
+    <a href={descargasEcuador.json} download>
       Descargar JSON
     </a>
   </p>

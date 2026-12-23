@@ -1,63 +1,50 @@
 ---
-import { portadaAepd } from 'virtual:aepd-portada'
+import { portadaEcuador } from 'virtual:ecuador-portada'
 import Externo from './Externo.astro'
-import { millones, numero, porcentaje } from '../data/aepd-formato'
+import { numero, porcentaje } from '../data/aepd-formato'
 
-const {
-  mes,
-  mesSolo,
-  year,
-  previo,
-  recibidas,
-  anteriorMesSolo,
-  variacion,
-  totalPrevio,
-  totalActual,
-  formulario,
-  malintencionado,
-  personasUltimo,
-  url,
-} = portadaAepd
+const { resumen } = portadaEcuador
+const aumentoTic = resumen.denunciasTicUltimoAnio - resumen.denunciasTicPrevio
+const usd = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 0 }).format(resumen.sancionesSpdpUsd)
 ---
 
 <dl class="claves">
   <div>
     <dt>
-      <Externo href={url}>
-        notificaciones en {mes}<span class="sr">, informe en PDF</span>
+      <Externo href="https://www.ministeriodelinterior.gob.ec/wp-content/uploads/downloads/2026/08/Boletin-Ciberdelincuencia-en-el-Ecuador-panorama-nacional.pdf">
+        denuncias por delitos TIC en {resumen.denunciasTicAnio}
       </Externo>
       <small>
-        <b>
-          {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? 'menos' : 'más'}
-        </b>{' '}
-        que en {anteriorMesSolo}
+        <b>+{porcentaje(aumentoTic, resumen.denunciasTicPrevio)}</b> frente a 2024 ({numero(resumen.denunciasTicPrevio)})
       </small>
     </dt>
-    <dd>{numero(recibidas)}</dd>
+    <dd>{numero(resumen.denunciasTicUltimoAnio)}</dd>
   </div>
   <div>
     <dt>
-      notificaciones de enero a {mesSolo} de {year}
+      <Externo href="https://www.ransomware.live/countrymap/EC">
+        reivindicaciones de ransomware en Ecuador
+      </Externo>
       <small>
-        <b>{numero(totalPrevio)}</b> en todo {previo}
+        <b>{resumen.victimasRansomware2026}</b> en 2026 frente a {resumen.victimasRansomware2025} en 2025
       </small>
     </dt>
-    <dd>{numero(totalActual)}</dd>
+    <dd>{resumen.victimasRansomwareTotal}</dd>
   </div>
   <div>
     <dt>
-      tienen un origen malintencionado
+      <a href="/sanciones/">en multas públicas de la SPDP</a>
       <small>
-        <b>{numero(malintencionado)}</b> de {numero(formulario)} notificaciones
+        <b>{resumen.sancionesSpdpCasos}</b> primeras sanciones bajo la LOPDP
       </small>
     </dt>
-    <dd>{porcentaje(malintencionado, formulario)}</dd>
+    <dd>US$ {usd}</dd>
   </div>
   <div>
     <dt>
-      millones de personas informadas de una brecha
-      <small>cifra aproximada de {mes}</small>
+      <a href="/plazos/">días para notificar a la SPDP</a>
+      <small>y {resumen.plazoTitularesDias} días para avisar a titulares (Res. 0040-R)</small>
     </dt>
-    <dd>{millones(personasUltimo)}</dd>
+    <dd>{resumen.plazoSpdpDias} días</dd>
   </div>
 </dl>

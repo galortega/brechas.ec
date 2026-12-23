@@ -148,7 +148,7 @@ export async function tarjetas({ dir }) {
       ctx.fillStyle = '#fcfbf8'
       ctx.fillRect(0, 0, 1200, 630)
       ctx.drawImage(huella, 68, 54, 51, 54)
-      texto('brechas.es', 132, 98, '50px RegistroSerif')
+      texto('brechas.ec', 132, 98, '50px RegistroSerif')
       ctx.textAlign = 'right'
       texto(categoria.toUpperCase(), 1130, 92, '24px RegistroSans', rojo)
       ctx.textAlign = 'left'
@@ -179,17 +179,17 @@ export async function tarjetas({ dir }) {
   }
 
   const contar = (casos) =>
-    casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
+    casos.length === 1 ? '1 ficha documentada' : casos.length + ' fichas documentadas'
   const entidades = (casos) => {
     const { size } = new Set(casos.map((b) => b.empresa))
-    return size === 1 ? '1 empresa' : size + ' empresas'
+    return size === 1 ? '1 entidad' : size + ' entidades'
   }
   const resumen = (path, titulo, total) => ({
     path,
     categoria: 'Registro público',
     titulo,
     pie: total,
-    detalle: 'España',
+    detalle: 'Ecuador',
   })
 
   const sectores = new Map(empresas.map((e) => [e.id, e.sector]))
@@ -197,9 +197,9 @@ export async function tarjetas({ dir }) {
   const tareas = [
     ...brechas.map((b) => ({
       path: '/brecha/' + slug(b) + '/',
-      categoria: 'Ficha de seguridad',
+      categoria: b.verificacion === 'reivindicado' ? 'Reivindicación sin confirmar' : 'Ficha de seguridad',
       titulo: b.titulo,
-      pie: 'Aviso del ' + fecha(b.fecha),
+      pie: 'Registro del ' + fecha(b.fecha),
       detalle: 'Riesgo estimado ' + b.riesgo.toLowerCase(),
       empresa: b.empresa,
     })),
@@ -207,25 +207,26 @@ export async function tarjetas({ dir }) {
       const casos = historial.get(e.id)
       return {
         path: '/empresa/' + e.id + '/',
-        categoria: 'Historial de empresa',
+        categoria: 'Historial de entidad',
         titulo: contar(casos),
-        pie: 'Último aviso del ' + fecha(casos[0].fecha),
+        pie: 'Último registro del ' + fecha(casos[0].fecha),
         detalle: e.sector,
         empresa: e.id,
       }
     }),
-    resumen('/empresas/', 'Empresas con brechas de seguridad', empresas.length + ' empresas'),
-    resumen('/brechas/', 'Todas las brechas de seguridad', contar(brechas)),
+    resumen('/empresas/', 'Entidades con brechas de seguridad', empresas.length + ' entidades'),
+    resumen('/brechas/', 'Todas las brechas de seguridad en Ecuador', contar(brechas)),
     ...[...Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))].flatMap(([anio, casos]) => [
       resumen(ruta('brechas', { anio }), 'Brechas de seguridad de ' + anio, contar(casos)),
-      resumen(ruta('empresas', { anio }), 'Empresas con brechas de ' + anio, entidades(casos)),
+      resumen(ruta('empresas', { anio }), 'Entidades con brechas de ' + anio, entidades(casos)),
     ]),
     ...riesgos.flatMap((riesgo) => {
       const casos = brechas.filter((b) => b.riesgo === riesgo)
+      if (!casos.length) return []
       const nivel = 'de riesgo ' + riesgo.toLowerCase()
       return [
         resumen(ruta('brechas', { riesgo }), 'Brechas ' + nivel, contar(casos)),
-        resumen(ruta('empresas', { riesgo }), 'Empresas con brechas ' + nivel, entidades(casos)),
+        resumen(ruta('empresas', { riesgo }), 'Entidades con brechas ' + nivel, entidades(casos)),
       ]
     }),
     ...[...Map.groupBy(brechas, (b) => sectores.get(b.empresa))].flatMap(([nombre, casos]) => {
@@ -234,33 +235,33 @@ export async function tarjetas({ dir }) {
         resumen(ruta('brechas', { sector }), 'Brechas del sector ' + nombre, contar(casos)),
         resumen(
           ruta('empresas', { sector }),
-          'Empresas con brechas del sector ' + nombre,
+          'Entidades con brechas del sector ' + nombre,
           entidades(casos),
         ),
       ]
     }),
-    resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD'),
-    resumen('/avisar/', 'Avisar de una brecha de seguridad', 'Formulario cifrado'),
+    resumen('/estadisticas/', 'Estadísticas de ciberseguridad y brechas en Ecuador', 'SPDP · Ransomware.live · Min. Interior'),
+    resumen('/avisar/', 'Avisar o rectificar una brecha en Ecuador', 'Formulario cifrado'),
     resumen('/criterios/', 'Cómo verificamos las brechas de seguridad', 'Criterios y privacidad'),
-    resumen('/aviso-legal/', 'Aviso legal', 'Titular y condiciones'),
+    resumen('/aviso-legal/', 'Aviso legal', 'Marco legal Ecuador'),
     resumen(
       '/manifiesto/',
       'Manifiesto ciudadano por la protección de datos',
-      'Ocho peticiones ciudadanas',
+      'Ocho peticiones para Ecuador',
     ),
-    resumen('/guias/', 'Qué hacer si se han filtrado tus datos', 'Guías paso a paso'),
-    ...datos.map((dato) => resumen(datosConGuia[dato].ruta, guias[dato].titulo, 'Guía paso a paso')),
+    resumen('/guias/', 'Qué hacer si se filtraron tus datos', 'Guías para Ecuador'),
+    ...datos.map((dato) => resumen(datosConGuia[dato].ruta, guias[dato].titulo, 'Guía Ecuador')),
     resumen('/mis-empresas/', 'Qué datos tuyos se pueden cruzar', 'La lista no sale de tu navegador'),
-    resumen('/plazos/', 'Cuánto tardan las empresas en avisar', 'Del incidente al aviso, en días'),
+    resumen('/plazos/', 'Plazos de notificación en Ecuador', 'LOPDP y Res. 0040-R'),
     resumen(
       '/proveedores/',
-      'Proveedores atacados: un fallo, muchas empresas',
+      'Proveedores y campañas compartidas',
       origenes.length + ' orígenes identificados',
     ),
     resumen(
       '/sanciones/',
-      'Multas y sanciones por brechas de datos',
-      sanciones.filter((s) => s.tipo === 'multa').length + ' multas',
+      'Multas y sanciones de la SPDP en Ecuador',
+      sanciones.filter((s) => s.tipo === 'multa').length + ' sanciones',
     ),
   ]
 

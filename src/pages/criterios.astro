@@ -7,220 +7,132 @@ import { autor } from '../data/autor'
 ---
 
 <Layout
-  title="Criterios de verificación y privacidad"
-  description="Cómo contrastamos los avisos de brechas de seguridad, estimamos el riesgo para las personas y protegemos la privacidad de quienes nos escriben."
+  title="Criterios de verificación, marco legal y privacidad"
+  description="Cómo contrastamos casos confirmados y reivindicaciones en Ecuador, cómo protegemos el derecho de rectificación y cómo tratamos los avisos cifrados."
 >
   <article>
     <h1>Criterios y privacidad</h1>
     <h2 id="responsable">Quién está detrás</h2>
     <p>
-      brechas.es es una iniciativa ciudadana independiente creada por {autor.nombre}, midudev,
-      programador y divulgador. Sus perfiles están en
-      {' '}<Externo href={autor.linkedin}>LinkedIn</Externo> y <Externo href={autor.github}>GitHub</Externo>.
+      brechas.ec es una iniciativa ciudadana independiente y de código abierto dedicada a documentar brechas
+      de seguridad y exposición de datos personales en Ecuador, basada en el proyecto abierto{' '}
+      <Externo href={autor.upstream}>brechas.es</Externo> (licencia MIT). El repositorio público está en{' '}
+      <Externo href={autor.github}>GitHub</Externo>.
     </p>
     <p>
-      Todos los gastos salen de su bolsillo. Ninguna entidad ha patrocinado la web ni ha colaborado en
-      la elaboración de sus listas.
+      No tiene patrocinadores ni vínculos con entidades públicas o privadas, ni representa a la
+      Superintendencia de Protección de Datos Personales (SPDP) ni al EcuCERT.
     </p>
-    <h2>Qué recoge el registro</h2>
+
+    <h2>Qué recoge el registro y niveles de verificación</h2>
     <p>
-      Recogemos una selección de incidentes que afectan a personas en España. El registro es parcial y se
-      actualiza manualmente. Que una empresa no aparezca aquí no significa que nunca haya sufrido una
-      brecha.
-    </p>
-    <p>
-      La fecha corresponde a una notificación o una publicación documentada. Si no sabemos qué día se
-      envió un correo a los clientes, usamos el día en que nos lo contaron y lo decimos en la ficha. Si
-      conocemos la fecha del incidente, también la indicamos. Agrupamos las novedades del mismo caso y
-      contamos por separado incidentes distintos.
+      En su versión inicial el registro cubre exclusivamente empresas, organizaciones e instituciones públicas
+      del Ecuador. Que una entidad no figure en el registro no significa que nunca haya sufrido un incidente.
     </p>
     <p>
-      Contrastamos los avisos con comunicados, resoluciones y publicaciones periodísticas. La lista
-      resume datos afectados o potencialmente expuestos. Consulta cada ficha para conocer los matices.
-      Solo mencionamos sanciones cuando hay una fuente que las documenta.
+      Distinguimos de forma estricta y visible dos categorías editoriales para proteger tanto el interés
+      ciudadano como el debido respeto a la veracidad y a la honra:
     </p>
+    <ul>
+      <li>
+        <strong>Caso confirmado:</strong> Respaldado por comunicados oficiales de la propia entidad,
+        resoluciones o boletines de la <Externo href="https://www.spdp.gob.ec/">SPDP</Externo>, alertas de{' '}
+        <Externo href="https://www.ecucert.gob.ec/">EcuCERT</Externo> o reportajes contrastados de prensa.
+      </li>
+      <li>
+        <strong>Reivindicación de terceros (sin confirmación oficial):</strong> Entradas provenientes de
+        monitores públicos de ransomware (como Ransomware.live) donde un actor malicioso afirma haber
+        comprometido a una organización ecuatoriana, pero no existe confirmación oficial de la entidad ni de la
+        SPDP. Estas fichas se muestran en una <strong>sección separada</strong>, con aviso destacado y
+        revisión periódica.
+      </li>
+    </ul>
+
+    <h2 id="guardrails">Límites editoriales y derecho de rectificación</h2>
     <p>
-      Algunas entidades avisan por correo a sus clientes y no lo publican en su web. Si nos llega el texto
-      de ese aviso, también lo recogemos. En las fuentes lo verás como «Correo enviado a clientes», sin
-      enlace, porque no publicamos el mensaje ni quién nos lo contó.
+      Para evitar daños indebidos y riesgos de difamación o exposición secundaria de víctimas:
     </p>
-    <h2 id="datos">Qué datos se expusieron</h2>
-    <p>
-      Cada ficha enlaza a las <a href="/guias/">guías</a> de los datos que pudieron quedar expuestos:
-      salud, documento de identidad, tarjeta, IBAN, contraseña y contacto. Nos basamos en lo que dice el
-      aviso o la autoridad. Si la entidad no lo ha aclarado, no lo suponemos.
-    </p>
-    <h2 id="plazos">Cómo contamos los días hasta el aviso</h2>
-    <p>
-      Restamos la fecha del aviso a los afectados, o la primera publicación si no la conocemos, de la del
-      incidente y de la del día en que la entidad lo detectó. Solo usamos días exactos que figuran en una
-      fuente. Si el ataque duró varios días, contamos desde el primero. Más días no significan que la
-      entidad haya incumplido la ley. Los resultados están en <a href="/plazos/">Plazos</a>.
-    </p>
-    <h2 id="origen">Cuándo agrupamos brechas por proveedor</h2>
-    <p>
-      Solo si una fuente relaciona los casos o nombra al proveedor. Si la entidad dice que fue un
-      proveedor y no cuál, lo contamos aparte. Usar el mismo proveedor no basta. Están en
-      {' '}<a href="/proveedores/">Proveedores</a>.
-    </p>
-    <h2 id="sanciones">Cómo contamos las sanciones</h2>
-    <p>
-      Mostramos el importe que fijó la autoridad y, si lo conocemos, lo que se pagó tras las reducciones.
-      La suma usa el primero y solo incluye a las autoridades españolas. Los recursos pueden cambiar el
-      resultado después. Si encuentras una sentencia que lo haga, <a href="/avisar/">avísanos</a>. Las
-      resoluciones están enlazadas en <a href="/sanciones/">Sanciones</a>.
-    </p>
+    <ul>
+      <li>
+        <strong>Nunca enlazamos a archivos filtrados ni portales de la dark web (.onion).</strong> Solo
+        citamos fuentes públicas verificables (comunicados, resoluciones oficiales, prensa o monitores públicos
+        de ciberseguridad).
+      </li>
+      <li>
+        <strong>Nunca publicamos datos personales de víctimas ni muestras filtradas.</strong>
+      </li>
+      <li>
+        <strong>Derecho de réplica y rectificación inmediata:</strong> Cualquier organización mencionada —en
+        especial en entradas reivindicadas por terceros— puede enviar un desmentido, comunicado oficial o
+        corrección mediante <a href="/avisar/">el formulario de rectificación</a> o una incidencia pública en{' '}
+        <Externo href={autor.github + '/issues'}>GitHub</Externo>. Actualizamos o retiramos fichas erróneas
+        tan pronto como se aporta una fuente verificable.
+      </li>
+    </ul>
+
     <h2 id="riesgo">Cómo estimamos el riesgo</h2>
     <p>
-      Es una orientación editorial según el posible daño para una persona. Puede cambiar al conocerse
-      nuevos datos. No implica una valoración oficial ni atribuye responsabilidad legal.
+      Es una orientación editorial según el posible daño para una persona titular en Ecuador. No constituye una
+      valoración oficial ni atribuye responsabilidad administrativa o penal.
     </p>
     <ul class="niveles">
       <li class="level0">
-        <strong>Muy alto.</strong> Datos de salud o información de tarjeta que puede facilitar pagos
-        fraudulentos.
+        <strong>Muy alto.</strong> Datos de salud, biometría masiva o datos de tarjeta que permitan fraude
+        directo.
       </li>
       <li class="level1">
-        <strong>Alto.</strong> Documentos de identidad, datos bancarios, facturas o claves que pueden
-        facilitar una suplantación o el acceso a un servicio.
+        <strong>Alto.</strong> Cédula, RUC, pasaporte, cuentas bancarias, contraseñas o incidentes con sanción
+        grave de la SPDP o exfiltración masiva.
       </li>
       <li class="level2">
-        <strong>Medio.</strong> Datos de contacto o perfil que pueden facilitar engaños personalizados.
-        También lo usamos de forma provisional si se desconoce el detalle y la fuente excluye
-        credenciales y operaciones.
+        <strong>Medio.</strong> Datos de contacto o interrupciones confirmadas sin detalle público de
+        exfiltración de datos sensibles.
       </li>
       <li class="level3">
-        <strong>Bajo.</strong> Solo la dirección de correo electrónico, sin nombre ni ningún otro dato.
+        <strong>Bajo.</strong> Solo dirección de correo electrónico sin otros datos asociados.
       </li>
     </ul>
-    <p>
-      En la portada destacamos hasta cuatro brechas de riesgo muy alto o alto de los últimos 30 días.
-      Si varias tienen el mismo nivel, van primero las más recientes.
-    </p>
+
     <h2 id="etiquetas">Qué significan las etiquetas</h2>
-    <p>
-      Indican si el registro habla de una gran empresa o del sector público, o si el caso sigue sin
-      aclararse. No cambian el riesgo estimado ni el orden de las listas. En las listas
-      mostramos solo el icono y en cada ficha, el texto.
-    </p>
     <ul class="leyenda">
       <li>
-        <Icon name="pendiente" />
-        <strong>Alcance por confirmar.</strong> La entidad ha confirmado el ataque o lo ha publicado la
-        prensa, pero aún no se ha aclarado si hubo datos personales afectados o cuáles. Si falta la
-        confirmación oficial, la ficha lo indica. El riesgo es provisional. Volvemos a revisar estos
-        casos y quitamos la etiqueta cuando se aclaran. No la usamos si solo falta la cifra de personas
-        afectadas.
+        <Icon name="reivindicado" />
+        <strong>Reivindicado · sin confirmación oficial.</strong> Publicación atribuida a un grupo de
+        ransomware sin confirmación de la entidad ni de la SPDP.
       </li>
       <li>
-        <Icon name="ibex" />
-        <strong>IBEX 35.</strong> La empresa forma parte del índice de la bolsa española. Si delante
-        aparece otro nombre, como «IAG · IBEX 35», quien cotiza es la matriz. Usamos la composición de
-        diciembre de 2026, no la de la fecha de cada brecha.
+        <Icon name="pendiente" />
+        <strong>Alcance por confirmar.</strong> El incidente es conocido pero aún no se ha aclarado qué datos
+        personales resultaron afectados.
+      </li>
+      <li>
+        <Icon name="publica" />
+        <strong>Organismo o empresa pública.</strong> Ministerios, municipios, organismos de control y empresas
+        públicas ecuatorianas (EP).
       </li>
       <li>
         <Icon name="factura" />
-        <strong>Factura +1.000 M€.</strong> La empresa ingresa más de 1.000 millones de euros al año. En
-        los bancos contamos los ingresos totales y en las aseguradoras, las primas. En las
-        multinacionales vale la cifra mundial.
-      </li>
-      <li>
-        <Icon name="publica" />
-        <strong>Organismo público.</strong> Administraciones y centros que dependen de ellas, como
-        ministerios, ayuntamientos, hospitales, universidades e institutos públicos.
-      </li>
-      <li>
-        <Icon name="publica" />
-        <strong>Empresa pública.</strong> Sociedades con más de la mitad del capital en manos públicas,
-        como Renfe o RTVE.
-      </li>
-      <li>
-        <Icon name="participada" />
-        <strong>Participación pública.</strong> Una administración española tiene menos de la mitad del
-        capital de la empresa o de la matriz que la controla, como la SEPI en Telefónica. La ficha indica
-        cuál es y su porcentaje si lo conocemos. Cambia con las compras y ventas de acciones.
+        <strong>Gran empresa.</strong> Entidad de gran escala y cobertura nacional en Ecuador.
       </li>
     </ul>
-    <p>
-      Las cifras proceden de los resultados publicados por las empresas y de rankings como los de
-      {' '}<Externo href="https://ranking-empresas.eleconomista.es/">elEconomista</Externo> y
-      {' '}<Externo href="https://www.duns100000.com/distribucion_empresas_ibericas/top100Espana">Duns 100.000</Externo>.
-      Si no hemos encontrado un dato fiable, no ponemos la etiqueta.
-    </p>
-    <p>
-      No tratamos como sector público a los colegios profesionales, las mutuas de accidentes de
-      trabajo, los partidos, los sindicatos ni las federaciones deportivas.
-    </p>
+
     <h2 id="mis-empresas">Privacidad de «Mis empresas»</h2>
     <p>
-      La lista de <a href="/mis-empresas/">Mis empresas</a> se guarda en el almacenamiento local de tu
-      navegador, sin cookies. Para enseñarte los resultados, tu navegador descarga el registro entero y
-      lo filtra él mismo, así que no nos llega qué empresas has marcado. Los logos llegan
-      todos juntos en una sola imagen, porque pedirlos uno a uno las delataría. Si abres una ficha o un
-      historial, el servidor recibe esa visita como cualquier otra. Puedes borrar la lista cuando
-      quieras. Quien use este mismo navegador también podrá verla.
+      La lista de <a href="/mis-empresas/">Mis empresas</a> se guarda exclusivamente en el almacenamiento local
+      de tu navegador, sin cookies ni cuentas. Tu navegador descarga el índice público completo y realiza el
+      cruce localmente para que el servidor nunca sepa qué entidades seleccionaste.
+    </p>
+
+    <h2 id="privacidad">Privacidad de los avisos cifrados</h2>
+    <p>
+      El <a href="/avisar/">formulario de avisos</a> cifra el texto en tu navegador mediante AES-GCM y
+      RSA-OAEP antes de enviarlo. El buzón guarda únicamente el paquete cifrado durante un máximo de 30 días y
+      la clave privada de descifrado permanece fuera del servidor. No usamos cookies de rastreo ni analítica
+      de terceros.
     </p>
     <p>
-      El correo para preguntar a una empresa se abre en tu programa de correo. No pasa por nosotros.
-    </p>
-    <h2 id="privacidad">Privacidad de los avisos</h2>
-    <p>
-      En las listas, el buscador filtra el registro en tu navegador. Si buscas desde la portada o abres
-      un enlace con una búsqueda, la consulta llega al servidor. Evita introducir datos personales. Las
-      búsquedas no se guardan en la caché compartida. Esta web no usa analítica de terceros.
-    </p>
-    <h3 id="cookies">Cookies</h3>
-    <p>
-      No usamos cookies propias, de publicidad ni de analítica. Solo hay una excepción: al abrir el
-      <a href="/avisar/">formulario de avisos</a>, Cloudflare guarda la cookie <code>cf_clearance</code>,
-      que distingue a las personas de los bots y evita mensajes automáticos. Si detecta un abuso,
-      Cloudflare también puede usarla en otras páginas.
-    </p>
-    <p>
-      Al enviar un aviso se carga además Turnstile, de Cloudflare, que comprueba que no eres un programa.
-      Para ello analiza tu conexión y tu navegador, pero no recibe el texto del aviso. Si lo bloqueas o tu
-      navegador no lo admite, puedes escribirnos por correo.
-    </p>
-    <p>
-      El formulario cifra el texto en tu navegador. El buzón guarda el mensaje cifrado durante un máximo
-      de 30 días. La clave para leerlo se conserva fuera del servidor. La aplicación no guarda tu IP
-      junto al aviso. Cloudflare procesa la conexión para servir la web y limitar abusos.
-    </p>
-    <p>
-      El correo electrónico puede revelar tu identidad a los proveedores. El texto y los detalles del
-      incidente también podrían identificarte. Evita compartir información personal, archivos o muestras
-      de datos filtrados.
-    </p>
-    <p>
-      Usamos los avisos para investigar posibles brechas y corregir fichas. Ningún mensaje se publica
-      automáticamente. Puedes <a href="/avisar/">enviarnos una corrección</a> indicando la ficha y la
-      fuente: un enlace o el texto del aviso que recibiste, sin tus datos.
-    </p>
-    <h2 id="correo">Si nos escribes por correo</h2>
-    <p>
-      Al escribir a <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> recibimos tu dirección y los
-      datos que incluyas en el mensaje. El responsable del tratamiento es {autor.nombre}. Los usamos solo
-      para comprobar el aviso y contestarte, por nuestro interés legítimo en verificar lo que publicamos.
-    </p>
-    <p>
-      La primera revisión está automatizada: un sistema lee cada mensaje, mira si el caso ya está en el
-      registro y propone una respuesta. Solo contesta por su cuenta a los mensajes sencillos, y en ese
-      caso lo indicamos. El resto los revisa una persona. El sistema no publica ni modifica fichas. Si
-      prefieres que te conteste una persona, dilo en el mensaje.
-    </p>
-    <p>
-      Cloudflare recibe y envía los correos y guarda tu dirección durante 30 días como máximo desde el
-      último mensaje. El texto se guarda en un repositorio privado de GitHub, sin los archivos adjuntos, y
-      Anthropic lo procesa para la revisión automatizada. Ni GitHub ni Anthropic reciben tu dirección,
-      salvo que la escribas en el mensaje. Borramos la conversación 7 días después de cerrar el caso.
-    </p>
-    <p>
-      Cloudflare, GitHub y Anthropic tienen su sede en Estados Unidos y pueden tratar allí los datos.
-    </p>
-    <p>
-      Puedes pedir el acceso, la rectificación o la supresión de tus datos, limitar su uso u oponerte a
-      él escribiendo a la misma dirección. También puedes reclamar ante la
-      {' '}<Externo href="https://www.aepd.es/">AEPD</Externo>.
+      Puedes ejercer tus derechos bajo la LOPDP o acudir ante la{' '}
+      <Externo href="https://www.spdp.gob.ec/">Superintendencia de Protección de Datos Personales (SPDP)</Externo>.
     </p>
   </article>
 </Layout>

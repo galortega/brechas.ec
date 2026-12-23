@@ -78,7 +78,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
             Aviso del <time datetime={c.fecha}>{fecha(c.fecha)}</time>
           </span>
           <Riesgo nivel={c.riesgo} />
-          <Etiquetas porConfirmar={!!c.revisar} />
+          <Etiquetas porConfirmar={!!c.revisar} verificacion={c.verificacion} />
         </div>
         <h2>{c.titulo}</h2>
         <p>{c.resumen}</p>

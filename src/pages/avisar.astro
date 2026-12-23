@@ -10,24 +10,25 @@ export const prerender = false
 ---
 
 <Layout
-  title="Avisar de una brecha"
-  description="Comunica una posible filtración sin dejar tu nombre ni tu correo. No envíes datos personales ni archivos."
+  title="Avisar o rectificar una brecha en Ecuador"
+  description="Comunica una posible filtración en Ecuador o solicita una rectificación sin dejar tu nombre ni tu correo. El navegador cifra el mensaje antes de enviarlo."
 >
   <article>
-    <h1>Avisar de una brecha</h1>
+    <h1>Avisar o rectificar una ficha</h1>
     <p>
-      ¿Conoces un incidente que aún no se ha hecho público? Cuéntanos qué empresa está implicada, cuándo
-      ocurrió y cómo podemos contrastarlo. También puedes corregir una ficha.
+      ¿Conoces una brecha de seguridad en una entidad ecuatoriana que aún no figura en el registro, o
+      representas a una entidad y deseas aportar un comunicado oficial o pedir una rectificación? Cuéntanos
+      qué ocurrió, cuándo y qué fuente pública permite contrastarlo.
     </p>
     <h2>Sin dar tu nombre ni tu correo</h2>
     <p>
-      El navegador cifra el mensaje antes de enviarlo. No incluyas información que te identifique,
-      contraseñas, documentos ni datos de personas afectadas.
+      El navegador cifra el mensaje de extremo a extremo (AES-GCM + RSA-OAEP) antes de enviarlo. No incluyas
+      información que te identifique, contraseñas, copias de cédulas ni archivos con datos personales.
     </p>
     <form id="aviso" method="post" autocomplete="off" novalidate>
       <div class="carta" id="redaccion">
         <label for="texto">
-          Tu aviso
+          Tu aviso o rectificación
           <span class="sello" aria-hidden="true">
             <svg class="ondas" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.2">
               {[3, 10, 17, 24].map((y) => (
@@ -56,14 +57,13 @@ export const prerender = false
           maxlength={maximo}
           rows="5"
           spellcheck="false"
-          placeholder="Escribe aquí lo que ha ocurrido…"
+          placeholder="Indica la entidad ecuatoriana, fecha, hechos y enlace o fuente pública…"
           aria-describedby="ayuda estado"
         ></textarea>
-        <div id="comprobacion"></div>
         <div class="acciones">
           <small id="ayuda">
             <span class="cuenta">
-              <span id="usados">0</span> / {maximo.toLocaleString('es-ES', { useGrouping: 'always' })}
+              <span id="usados">0</span> / {maximo.toLocaleString('es-EC', { useGrouping: 'always' })}
             </span>
             <span id="minimo">Mínimo {minimo} caracteres</span>
           </small>
@@ -123,7 +123,7 @@ export const prerender = false
           </g>
         </svg>
         <h2 id="recibido">Aviso recibido</h2>
-        <p id="gracias">Tu mensaje se ha guardado cifrado. Gracias por ayudarnos a investigar.</p>
+        <p id="gracias">Tu mensaje se guardó cifrado y se revisará antes de publicar cualquier cambio.</p>
         <div class="siguiente">
           <a href="/#registro">
             Volver al registro <Icon name="arrow" size={17} />
@@ -134,26 +134,30 @@ export const prerender = false
         </div>
       </section>
       <div id="sin-script">
-        El formulario necesita JavaScript para cifrar tu aviso. Si el contador no responde, comprueba que
-        esté habilitado y recarga la página.
+        El formulario necesita JavaScript para cifrar tu aviso en el navegador. Si el contador no responde,
+        comprueba que JavaScript esté habilitado y recarga la página.
       </div>
       <div role="status" id="estado"></div>
     </form>
     <p class="note">
-      El buzón conserva el aviso cifrado durante 30 días. No podemos responderte por esta vía. Ningún
-      canal garantiza anonimato absoluto. Al enviarlo, Turnstile, de Cloudflare, comprueba que no eres un
-      programa. <a href="/criterios/#privacidad">Más sobre privacidad</a>
+      El buzón conserva cada aviso cifrado durante un máximo de 30 días y la clave privada para leerlo se
+      mantiene fuera del servidor. Ningún aviso se publica automáticamente.{' '}
+      <a href="/criterios/#privacidad">Más sobre privacidad y rectificación</a>.
     </p>
-    <h2>Por correo electrónico</h2>
+    <h2>Por GitHub o correo</h2>
     <p id="correo">
-      Escribe a <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> si quieres que podamos
-      responderte. El correo revela tu dirección a <a href="/criterios/#responsable">quien gestiona la
-      web</a> y puede incluir otros datos que te identifiquen. La primera revisión está automatizada
-      y los mensajes más sencillos reciben una respuesta automática.
-      <a href="/criterios/#correo">Cómo tratamos esos datos</a>
+      Si el incidente ya es público y prefieres colaborar abiertamente, puedes abrir una incidencia en{' '}
+      <a href="https://github.com/galortega/brechas.ec/issues" rel="noopener noreferrer" target="_blank">
+        github.com/galortega/brechas.ec
+      </a>{' '}
+      aportando enlaces verificables.
     </p>
     <p id="pendiente" hidden>
-      El buzón de correo todavía no está verificado. Mientras tanto, utiliza el formulario.
+      Para reportes públicos o rectificaciones con seguimiento abierto, utiliza también{' '}
+      <a href="https://github.com/galortega/brechas.ec/issues" rel="noopener noreferrer" target="_blank">
+        las incidencias públicas en GitHub
+      </a>{' '}
+      o el formulario cifrado superior.
     </p>
   </article>
   <script src="../aviso.ts"></script>

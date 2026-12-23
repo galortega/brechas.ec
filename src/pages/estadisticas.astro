@@ -4,285 +4,137 @@ import '../styles/cifras.css'
 import '../styles/estadisticas.css'
 import Barras from '../components/Barras.astro'
 import Claves from '../components/Claves.astro'
-import Columnas from '../components/Columnas.astro'
 import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
-import Mapa from '../components/Mapa.astro'
-import {
-  ciber,
-  condiciones,
-  descargas,
-  formulario,
-  informes,
-  millones,
-  nombreMes,
-  notificaciones,
-  numero,
-  ordenar,
-  personas,
-  ultimo,
-} from '../data/aepd'
+import { portadaEcuador } from 'virtual:ecuador-portada'
+import { descargasEcuador } from '../data/ecuador-descargas'
+import { numero } from '../data/aepd-formato'
 
-const mes = nombreMes(ultimo.mes)
-const year = ultimo.mes.slice(0, 4)
-const paises = ordenar(ultimo.paises)
-const mitad = Math.ceil(paises.length / 2)
-const personasMes = new Map(personas.mensual.map(({ periodo, valor }) => [periodo, valor]))
-const enMillones = (valor: number) => millones(valor) + ' M'
-const afectados = Object.entries(ultimo.afectados).filter(
-  ([nombre, valor]) => nombre !== 'Otro' || valor,
-)
-const blog =
-  'https://www.aepd.es/prensa-y-comunicacion/blog/incremento-de-las-notificaciones-de-brechas-de-datos-y-medidas-para'
-// El sector público de tres comunidades notifica a su propia autoridad.
-const ambito =
-  'https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion'
-const catalana = 'https://www.apdcat.cat/ca/actualitat/noticies/2026/NVS26'
-const vasca =
-  'https://www.euskadi.eus/contenidos/informacion/publicaciones_avpd/es_def/adjuntos/memoria_avpd-2025_web-es.pdf#page=65'
-const andaluza =
-  'https://www.democrata.es/andalucia/el-consejo-de-transparencia-eleva-un-54-los-asuntos-tramitados-en-2025-y-marca-record-historico/'
-const description = `Gráficas y datos descargables de las brechas notificadas a la AEPD: evolución mensual, causas, gravedad y territorios. Último informe, ${mes}.`
+export const prerender = true
+
+const { delitosTicAnual, ransomwareAnual, ransomwareSectores, gruposActivos, fuentes, resumen, actualizado } =
+  portadaEcuador
+const totalSectores = ransomwareSectores.reduce((s, [, v]) => s + v, 0)
+const totalGrupos = gruposActivos.reduce((s, [, v]) => s + v, 0)
+const maxDelitos = Math.max(...delitosTicAnual.map((d) => d.valor))
+const maxRansom = Math.max(...ransomwareAnual.map((d) => d.valor))
+const description =
+  'Estadísticas abiertas de ciberdelincuencia, sanciones de la SPDP y actividad de ransomware en Ecuador (2022–2026), con descarga en CSV y JSON.'
 ---
 
 <Layout
-  title="Estadísticas de brechas de datos en España"
+  title="Estadísticas de ciberseguridad y brechas en Ecuador"
   description={description}
   dataset={{
-    periodo: notificaciones.mensual[0].periodo + '/' + ultimo.mes,
-    fuentes: informes.map(({ url }) => url),
-    licencia: condiciones,
+    periodo: '2022/2026',
+    fuentes: fuentes.map((f) => f.url),
+    licencia: 'https://opensource.org/licenses/MIT',
     archivos: [
-      ['text/csv', descargas.csv],
-      ['application/json', descargas.json],
+      ['text/csv', descargasEcuador.csv],
+      ['application/json', descargasEcuador.json],
     ],
   }}
 >
   <div class="cifras estadisticas">
-    <h1>Las brechas en España, en cifras</h1>
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Las brechas en Ecuador, en cifras</h1>
     <p class="entradilla">
-      La Agencia Española de Protección de Datos (AEPD) publica cada mes un PDF con las brechas que le
-      notifican empresas y administraciones. Aquí puedes explorar y descargar esos datos.
+      La SPDP puso en marcha en septiembre de 2026 su norma técnica obligatoria de notificación de
+      vulneraciones (<strong>SPDP-SPD-2026-0040-R</strong>), pero todavía no publica series mensuales
+      descargables. Aquí reunimos las principales fuentes públicas verificables para Ecuador.
     </p>
     <div class="descargas">
-      <a href={descargas.csv} download>
+      <a href={descargasEcuador.csv} download>
         <Icon name="down" size={16} /> CSV
       </a>
-      <a href={descargas.json} download>
+      <a href={descargasEcuador.json} download>
         <Icon name="down" size={16} /> JSON
       </a>
-      <Externo href={ultimo.url}>Informe de {mes} (PDF)</Externo>
+      <Externo href="https://servicios.spdp.gob.ec/vulneracion">Portal SISPDP (SPDP)</Externo>
     </div>
     <Claves />
 
     <section aria-labelledby="evolucion">
-      <h2 id="evolucion">Evolución mensual</h2>
-      <figure class="grafica">
-        <h3>Notificaciones recibidas</h3>
-        <p class="aclaracion">
-          Bajo cada año, su total. {year} llega hasta {nombreMes(ultimo.mes, 'mes')}.
-        </p>
-        <Columnas
-          serie={notificaciones}
-          etiqueta="Notificaciones recibidas al mes"
-          unidad="notificaciones"
-          formato={numero}
-        />
-      </figure>
-      <figure class="grafica">
-        <h3>Personas informadas de una brecha</h3>
-        <p class="aclaracion">
-          Millones de personas avisadas o que iban a serlo, según la cifra aproximada de cada informe.
-        </p>
-        <Columnas
-          serie={personas}
-          etiqueta="Personas informadas de una brecha al mes"
-          unidad="de personas"
-          formato={enMillones}
-        />
-      </figure>
-      <details>
-        <summary>Ver los datos mensuales en una tabla</summary>
-        <div class="tabla" tabindex="0" role="region" aria-label="Datos mensuales">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Mes</th>
-                <th scope="col">Notificaciones</th>
-                <th scope="col">Personas informadas</th>
-                <th scope="col">Fuente</th>
-              </tr>
-            </thead>
-            <tbody>
-              {notificaciones.mensual.toReversed().map(({ periodo, valor, informe }) => (
-                <tr>
-                  <th scope="row">{nombreMes(periodo)}</th>
-                  <td>{numero(valor)}</td>
-                  <td>{numero(personasMes.get(periodo)!)}</td>
-                  <td>
-                    <Externo href={informe.url}>
-                      {nombreMes(informe.mes, 'corto')}
-                      <span class="sr">, informe en PDF</span>
-                    </Externo>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-
-    <section aria-labelledby="detalle">
-      <h2 id="detalle">Las brechas de {mes}</h2>
-      <p class="entradilla">
-        Detalle de las {numero(formulario)} notificaciones enviadas con el formulario de la sede
-        electrónica. Los porcentajes se calculan sobre esa cifra.
-      </p>
-      <figure class="grafica">
-        <h3>Cómo se producen</h3>
-        <p class="aclaracion">Una misma notificación puede indicar varias vías.</p>
-        <p class="leyenda">
-          <span>
-            <i></i> Ciberincidente
-          </span>
-          <span>
-            <i class="neutro"></i> Otras causas
-          </span>
-        </p>
-        <Barras
-          datos={ordenar(ultimo.medios).map(([nombre, valor]) => [nombre.replace(ciber, ''), valor])}
-          total={formulario}
-          clase={(nombre) => !(ciber + nombre in ultimo.medios) && 'neutro'}
-        />
-      </figure>
+      <h2 id="evolucion">Evolución anual en Ecuador</h2>
       <div class="pareja">
         <figure class="grafica">
-          <h3>Origen</h3>
-          <Barras datos={ordenar(ultimo.origen)} total={formulario} />
-        </figure>
-        <figure class="grafica">
-          <h3>Intención</h3>
-          <Barras datos={Object.entries(ultimo.intencion)} total={formulario} />
-        </figure>
-        <figure class="grafica">
-          <h3>Gravedad para las personas</h3>
-          <p class="aclaracion">Según la organización que notifica.</p>
+          <h3>Denuncias oficiales de delitos con uso de TIC</h3>
+          <p class="aclaracion">
+            Ministerio del Interior (2022–2025): {numero(resumen.denunciasTicTotal)} denuncias en cuatro años.
+          </p>
           <Barras
-            datos={Object.entries(ultimo.severidad)}
-            total={formulario}
-            clase={(_, i) => (i < 3 ? 'nivel' + i : i === 3 ? 'neutro' : 'desconocido')}
+            datos={delitosTicAnual.map((d) => [d.periodo, d.valor])}
+            total={resumen.denunciasTicTotal}
+            maximo={maxDelitos}
           />
         </figure>
         <figure class="grafica">
-          <h3>Personas afectadas por notificación</h3>
-          <p class="aclaracion">Número de notificaciones en cada tramo.</p>
-          <Barras datos={afectados} total={formulario} />
-        </figure>
-        <figure class="grafica">
-          <h3>A quién afectan</h3>
-          <p class="aclaracion">Puede haber varios perfiles por notificación.</p>
-          <Barras datos={ordenar(ultimo.perfiles)} total={formulario} />
-        </figure>
-        <figure class="grafica">
-          <h3>Datos especialmente protegidos</h3>
+          <h3>Víctimas reivindicadas en Ransomware.live (EC)</h3>
           <p class="aclaracion">
-            {numero(ultimo.categorias['Categorías especiales'])} notificaciones incluyen alguna de estas
-            categorías.
+            Total acumulado de {resumen.victimasRansomwareTotal} organizaciones ecuatorianas listadas entre
+            2022 y diciembre de 2026.
           </p>
-          <Barras datos={ordenar(ultimo.especiales)} total={formulario} />
-        </figure>
-        <figure class="grafica">
-          <h3>Qué se ve comprometido</h3>
-          <p class="aclaracion">Puede haber varias respuestas por notificación.</p>
-          <Barras datos={ordenar(ultimo.tipologia)} total={formulario} />
-        </figure>
-        <figure class="grafica">
-          <h3>Quién notifica</h3>
-          <p class="aclaracion">Tipo de organización.</p>
-          <Barras datos={ordenar(ultimo.organizacion)} total={formulario} />
+          <Barras
+            datos={ransomwareAnual.map((d) => [d.periodo, d.valor])}
+            total={resumen.victimasRansomwareTotal}
+            maximo={maxRansom}
+          />
         </figure>
       </div>
-      <figure class="grafica">
-        <h3>Dónde se notifican</h3>
-        <p class="aclaracion">
-          Notificaciones por comunidad o ciudad autónoma, sin ajustar por población. Cuanto más
-          intenso es el color, mayor es el número de notificaciones.
-        </p>
-        <div class="pareja territorio">
-          <Mapa datos={ultimo.comunidades} total={formulario} />
-          <Barras datos={ordenar(ultimo.comunidades)} total={formulario} />
-        </div>
-      </figure>
-      <figure class="grafica">
-        <h3>Personas afectadas en otros países de la UE</h3>
-        <p class="aclaracion">
-          {numero(ultimo.transfronterizas)} notificaciones afectan a personas de otros Estados miembros.
-          Los porcentajes se calculan sobre esa cifra.
-        </p>
-        <div class="paises">
-          <Barras
-            datos={paises.slice(0, mitad)}
-            total={ultimo.transfronterizas}
-            maximo={paises[0][1]}
-            banderas
-          />
-          <Barras
-            datos={paises.slice(mitad)}
-            total={ultimo.transfronterizas}
-            maximo={paises[0][1]}
-            banderas
-          />
-        </div>
-      </figure>
+    </section>
+
+    <section aria-labelledby="desglose">
+      <h2 id="desglose">Desglose de reivindicaciones de ransomware</h2>
+      <div class="pareja">
+        <figure class="grafica">
+          <h3>Por sector económico o institucional</h3>
+          <p class="aclaracion">Sobre {totalSectores} registros etiquetados en Ecuador.</p>
+          <Barras datos={ransomwareSectores} total={totalSectores} />
+        </figure>
+        <figure class="grafica">
+          <h3>Por grupo de ransomware</h3>
+          <p class="aclaracion">Grupos más frecuentes en sitios públicos de filtraciones.</p>
+          <Barras datos={gruposActivos} total={totalGrupos} />
+        </figure>
+      </div>
     </section>
 
     <section aria-labelledby="lectura">
-      <h2 id="lectura">Cómo leer estos datos</h2>
+      <h2 id="lectura">Cómo interpretar estas cifras</h2>
       <ul class="lectura">
         <li>
-          <strong>Más notificaciones no significa más brechas en la misma proporción.</strong> Cuando
-          falla un proveedor, cada organización afectada puede enviar la suya.{' '}
-          <Externo href={blog}>Lo explica la AEPD</Externo>.
+          <strong>Diferencia entre denuncias TIC y brechas de datos:</strong> Las cifras del Ministerio del
+          Interior engloban todos los delitos cometidos mediante TIC (estafas digitales, suplantación, acceso
+          ilícito, etc.), no solo filtraciones corporativas.
         </li>
         <li>
-          <strong>Falta parte del sector público de Andalucía, Cataluña y el País Vasco.</strong>{' '}
-          Allí, la administración autonómica y los ayuntamientos{' '}
-          <Externo href={ambito}>notifican a su propia autoridad</Externo> y no a la AEPD. En 2025, la
-          catalana recibió <Externo href={catalana}>232 notificaciones</Externo> y la andaluza,{' '}
-          <Externo href={andaluza}>55</Externo>. La vasca cuenta{' '}
-          <Externo href={vasca}>37 brechas</Externo>, y cada una puede sumar varias notificaciones.
+          <strong>Reivindicaciones de ransomware sin confirmación:</strong> Los datos de Ransomware.live
+          reflejan lo que los grupos atacantes publican en sus portales de extorsión. No equivalen por sí solos
+          a una confirmación oficial ni a una resolución de la SPDP.
         </li>
         <li>
-          Una misma persona puede aparecer en varias brechas. La cifra de personas informadas suma
-          avisos, no personas distintas.
-        </li>
-        <li>
-          La AEPD revisa algunas cifras en informes posteriores. Usamos siempre la más reciente, y el
-          total anual que publica puede no coincidir con la suma de los meses.
-        </li>
-        <li>
-          Estas estadísticas son independientes de <a href="/">nuestro registro</a>, que solo recoge
-          casos documentados públicamente.
+          <strong>Transparencia futura de la SPDP:</strong> A medida que la SPDP publique informes estadísticos
+          del portal SISPDP (Resolución SPDP-SPD-2026-0040-R), incorporaremos esas series oficiales a esta
+          página y a los archivos CSV/JSON.
         </li>
       </ul>
     </section>
 
-    <section aria-labelledby="informes">
-      <h2 id="informes">Informes originales</h2>
-      <p class="entradilla">
-        La descarga incluye la serie mensual completa y el detalle de estos {informes.length} informes de
-        la AEPD. Si la reutilizas, cita a la AEPD como origen de los datos y la fecha del informe, según las{' '}
-        <Externo href={condiciones}>condiciones del sector público estatal</Externo>.
-      </p>
+    <section aria-labelledby="fuentes">
+      <h2 id="fuentes">Fuentes originales</h2>
+      <p class="entradilla">Última actualización del compilado: {actualizado}.</p>
       <ul class="informes">
-        {informes.map((informe) => (
+        {fuentes.map((f) => (
           <li>
-            <Externo href={informe.url}>{nombreMes(informe.mes)}</Externo>
+            <Externo href={f.url}>
+              {f.organizacion} · {f.titulo} ({f.fecha})
+            </Externo>
           </li>
         ))}
       </ul>
     </section>
   </div>
-  <script src="../graficas.ts"></script>
 </Layout>

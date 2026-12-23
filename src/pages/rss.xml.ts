@@ -12,14 +12,13 @@ export const GET: APIRoute = ({ site }) => {
   const items = brechas
     .toSorted((a, b) => (a.revision < b.revision ? 1 : a.revision > b.revision ? -1 : 0))
     .slice(0, 20)
-  // recientesPorRevision ya devuelve las fichas ordenadas por revision DESC.
   const actualizado = items[0]?.revision ?? ''
   const origin = site!.origin
   const home = origin + '/'
   const rssUrl = origin + '/rss.xml'
   const xmlItems = items.map((b) => {
-    // pubDate es la última revisión: el texto aclara de cuándo es el aviso y si falta confirmar el alcance.
-    const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}`
+    const estado = b.verificacion === 'reivindicado' ? ' Reivindicado por terceros (sin confirmación oficial).' : ''
+    const contexto = `Fecha ${fecha(b.fecha)}.${estado}${b.revisar && !estado ? ' Alcance por confirmar.' : ''}`
     const link = `${origin}/brecha/${b.slug}/`
     const titulo = escapar(b.titulo)
     const descripcion = escapar(`${b.nombre} · riesgo ${b.riesgo.toLowerCase()}. ${b.resumen}`)
@@ -37,10 +36,10 @@ export const GET: APIRoute = ({ site }) => {
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n` +
     `  <channel>\n` +
-    `    <title>brechas.es · Registro de brechas de seguridad</title>\n` +
+    `    <title>brechas.ec · Registro de brechas de seguridad en Ecuador</title>\n` +
     `    <link>${home}</link>\n` +
-    `    <description>Últimas brechas de seguridad y exposición de datos personales documentadas en España, ordenadas por la última revisión editorial.</description>\n` +
-    `    <language>es-ES</language>\n` +
+    `    <description>Últimas brechas de seguridad y reivindicaciones etiquetadas en Ecuador, ordenadas por revisión editorial.</description>\n` +
+    `    <language>es-EC</language>\n` +
     `    <atom:link href="${rssUrl}" rel="self" type="application/rss+xml" />\n` +
     (actualizado ? `    <lastBuildDate>${rfc822(actualizado)}</lastBuildDate>\n` : '') +
     xmlItems.join('\n') +

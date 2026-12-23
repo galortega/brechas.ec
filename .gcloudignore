@@ -1,0 +1,13 @@
+.git/
+.github/
+.env*
+.astro/
+.cache/
+.turbo/
+node_modules/.cache/
+coverage/
+e2e/
+*.map
+*.d.ts
+*.tsbuildinfo
+*.log

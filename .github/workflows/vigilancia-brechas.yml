@@ -1,0 +1,29 @@
+name: Vigilancia de brechas en Ecuador
+
+on:
+  schedule:
+    # Todos los días a las 13:00 UTC (08:00 hora de Ecuador)
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ejecutar vigilancia de fuentes públicas (Ransomware.live EC, SPDP, EcuCERT)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/vigilancia.mjs

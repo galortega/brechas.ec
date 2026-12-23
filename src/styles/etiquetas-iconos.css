@@ -16,6 +16,44 @@
   padding: 2px 3px;
   color: #6b6b70;
 }
+.icono.reivindicado {
+  color: #b45309;
+}
+.etiqueta.reivindicado {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+.aviso-reivindicado {
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.aviso-reivindicado strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #92400e;
+}
+.aviso-reivindicado a {
+  color: #92400e;
+  text-decoration: underline;
+}
+.seccion-separada {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--line);
+}
+.seccion-separada .aclaracion-tier {
+  margin: 4px 0 12px;
+  color: #92400e;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
 @media (hover: hover) {
   .icono:hover {
     color: var(--ink);
@@ -39,23 +77,22 @@
     text-align: center;
     text-wrap: balance;
     pointer-events: none;
-    /* Con espera: al recorrer la lista con el cursor no salta un aviso en cada fila. */
     animation: aparecer 0.15s var(--ease-out) 0.3s backwards;
+  }
+  .icono.reivindicado:hover::after {
+    content: 'Reivindicado por terceros sin confirmación oficial de la entidad ni de la SPDP';
   }
   .icono.pendiente:hover::after {
     content: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles';
   }
-  .icono.ibex-propia:hover::after {
-    content: 'Forma parte del IBEX 35';
-  }
   .icono.publica-empresa:hover::after {
-    content: 'Empresa pública: más de la mitad de su capital es público';
+    content: 'Empresa pública ecuatoriana (EP)';
   }
   .icono.publica-organismo:hover::after {
-    content: 'Organismo público: forma parte de una administración pública o depende de ella';
+    content: 'Organismo o institución pública del Estado ecuatoriano';
   }
   .icono.factura:hover::after {
-    content: 'Factura más de 1.000 millones de euros al año';
+    content: 'Gran empresa en Ecuador';
   }
   .icono[data-d]:hover::after {
     content: attr(data-d);
@@ -67,7 +104,6 @@
     translate: -50% -3px;
   }
 }
-/* En pantallas táctiles no hay cursor para ver el detalle: explica los iconos sobre la lista. */
 .leyenda-lista {
   display: none;
 }

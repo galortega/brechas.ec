@@ -1,49 +1,42 @@
 import { fecha } from './registro.ts'
 
-export const modeloAepd = 'https://www.aepd.es/documento/formulario-derecho-de-acceso.pdf'
-export const modeloSupresion = 'https://www.aepd.es/documento/formulario-derecho-de-supresion.pdf'
-export const asunto = 'Solicitud de acceso a mis datos personales'
-export const asuntoSupresion = 'Solicitud de supresión de mis datos personales'
+export const portalSpdp = 'https://www.spdp.gob.ec/'
+export const portalDerechosSpdp = 'https://servicios.spdp.gob.ec/'
+export const asunto = 'Solicitud de acceso a mis datos personales (LOPDP)'
+export const asuntoSupresion = 'Solicitud de eliminación de mis datos personales (LOPDP)'
 
 const saludo = (entidad?: string, aviso?: string) =>
-  `A la persona responsable de protección de datos${entidad ? ' de ' + entidad : ''}:
+  `A la persona responsable o Delegado de Protección de Datos${entidad ? ' de ' + entidad : ''}:
 
-Me llamo [nombre y apellidos].${aviso ? ` Les escribo por la brecha de seguridad de la que se avisó el ${fecha(aviso)}.` : ''}`
+Me llamo [nombre y apellidos].${aviso ? ` Les escribo en relación con el incidente de seguridad documentado el ${fecha(aviso)}.` : ''}`
 
-const firma = `Me pueden identificar por este correo. Si necesitan algo más, díganme qué dato. No adjunto mi DNI porque no es necesario para esta solicitud.
+const firma = `Pueden identificarme a través de este correo electrónico. Si requieren verificación adicional, indíquenme el dato estrictamente necesario. No adjunto copia de mi cédula salvo justificación legal.
 
-Un saludo,
+Atentamente,
 [nombre y apellidos]`
 
-/**
- * Solicitud del derecho de acceso, resumida del modelo de la AEPD, con la información que el artículo 34
- * del RGPD exige dar a los afectados por una brecha. Algunos programas de correo cortan los enlaces de más
- * de 2.000 caracteres: `bun run verificar` avisa si se pasa.
- */
+/** Solicitud de acceso al amparo del artículo 13 y artículo 43 de la LOPDP de Ecuador. */
 export function solicitud(entidad?: string, aviso?: string) {
   return `${saludo(entidad, aviso)}
 
-Según el artículo 15 del RGPD, pido que me faciliten gratis y en el plazo de un mes:
+Al amparo del artículo 13 de la Ley Orgánica de Protección de Datos Personales (LOPDP) del Ecuador, solicito que me confirmen de forma gratuita y dentro del plazo legal de 15 días:
 
-1. Si alguna brecha ha afectado a mis datos y a cuáles.
-2. Una copia de los datos que tienen sobre mí.
-3. Para qué los usan y con quién los comparten, también fuera de la UE.
-4. Cuánto tiempo los van a guardar.
-5. De dónde salieron, si no los di yo.
-6. Si toman decisiones automáticas con ellos y cómo.
-
-Si una brecha ha afectado a mis datos, pido también la información que recoge el artículo 34 del RGPD: qué ocurrió, qué consecuencias puede tener para mí y qué medidas han tomado o van a tomar para reducirlas.
+1. Si algún incidente o vulneración de seguridad ha afectado a mis datos personales y qué categorías exactas resultaron expuestas.
+2. Qué datos personales míos conservan y con qué finalidad los tratan.
+3. A qué terceros o encargados han transferido o comunicado mis datos, dentro o fuera del Ecuador.
+4. Durante cuánto tiempo conservarán mi información.
+5. Las medidas técnicas y organizativas adoptadas para mitigar el impacto del incidente (artículo 43 de la LOPDP).
 
 ${firma}`
 }
 
-/** Solicitud del derecho de supresión, resumida del modelo de la AEPD, para quien ya no es cliente. */
+/** Solicitud de eliminación al amparo del artículo 15 de la LOPDP de Ecuador. */
 export function supresion(entidad?: string, aviso?: string) {
-  return `${saludo(entidad, aviso)} Ya no soy cliente ni tengo ninguna relación con ustedes.
+  return `${saludo(entidad, aviso)} Ya no mantengo relación comercial ni contractual con ustedes.
 
-Según el artículo 17 del RGPD, pido que borren mis datos personales, porque ya no son necesarios para el fin con el que los recogieron, y que me confirmen el resultado en el plazo de un mes.
+Al amparo del artículo 15 de la Ley Orgánica de Protección de Datos Personales (LOPDP) del Ecuador, solicito la eliminación de mis datos personales que ya no sean necesarios para la finalidad con la que fueron recabados y la confirmación escrita en el plazo legal de 15 días.
 
-Si la ley les obliga a guardar alguno, díganme cuál, por qué y hasta cuándo. Mientras tanto, deben bloquearlo, como exige el artículo 32 de la Ley Orgánica 3/2018. Si han comunicado mis datos a otras entidades, pido que les comuniquen la supresión y me digan cuáles son (artículo 19 del RGPD).
+Si una obligación legal exige conservar algún registro específico, indíquenme cuál es, el fundamento normativo y el plazo de conservación correspondiente.
 
 ${firma}`
 }

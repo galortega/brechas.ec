@@ -11,7 +11,6 @@ import Filas from '../components/Filas.astro'
 import Graves from '../components/Graves.astro'
 import Icon from '../components/Icon.astro'
 import Huella from '../components/Huella.astro'
-import Medios from '../components/Medios.astro'
 import * as datos from '../data/consultas'
 import { slug } from '../data/registro'
 
@@ -19,7 +18,7 @@ export const prerender = false
 
 const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = await Promise.all([
   datos.totales(),
-  datos.ultimas(10),
+  datos.ultimas(12),
   datos.masGraves(),
   datos.anios(),
   datos.sectores(),
@@ -27,8 +26,8 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
 ---
 
 <Layout
-  title="Registro de brechas de seguridad en España"
-  description={`Consulta ${brechas} brechas de seguridad documentadas en ${empresas} empresas en España. Busca por empresa, año o riesgo y revisa los datos afectados y las fuentes.`}
+  title="Registro de brechas de seguridad en Ecuador"
+  description={`Consulta ${brechas} incidentes y reivindicaciones documentadas en ${empresas} entidades de Ecuador. Busca por empresa, año o riesgo y revisa fuentes públicas y sanciones de la SPDP.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
   transiciones
@@ -37,8 +36,8 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
   <section class="intro">
     <Huella id="huella-g" />
     <h1>
-      brechas.es{' '}
-      <span>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</span>
+      brechas.ec{' '}
+      <span>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en Ecuador</span>
     </h1>
     <a class="manifest" href="/manifiesto/">
       Leer el manifiesto <Icon name="arrow" size={17} />
@@ -52,18 +51,17 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
     </div>
     <AyudaRiesgo />
     <a class="todas" href="/brechas/">
-      Ver las {brechas} brechas <Icon name="arrow" size={17} />
+      Ver las {brechas} fichas del registro <Icon name="arrow" size={17} />
     </a>
     <p class="sr" aria-live="polite" id="total"></p>
     <p class="note">
-      Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.
-      La fecha corresponde al aviso o a la publicación citada.{' '}
+      Registro ciudadano parcial de casos en Ecuador. Distinguimos explícitamente los casos confirmados de
+      las reivindicaciones de terceros sin confirmación oficial.{' '}
       <a href="/criterios/">Cómo verificamos los casos</a> ·{' '}
       <a href="/criterios/#etiquetas">Qué significan los iconos</a>
     </p>
   </section>
   <Ayuda />
   <Contexto />
-  <Medios />
   <script src="../buscador-portada.ts"></script>
 </Layout>

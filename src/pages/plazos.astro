@@ -40,96 +40,96 @@ const bloques = [
   {
     id: 'incidente',
     titulo: 'Desde el incidente',
-    texto: 'Días entre el primer día del incidente y el aviso, cuando las fuentes dan las dos fechas.',
+    texto: 'Días entre el primer día conocido del incidente y el aviso público, cuando existen ambas fechas.',
     lista: incidente,
     verbo: 'Ocurrió el',
   },
   {
     id: 'deteccion',
     titulo: 'Desde que se detectó',
-    texto: 'Días entre el momento en que la entidad supo del problema y el aviso.',
+    texto: 'Días entre la detección documentada del problema y el aviso público.',
     lista: deteccion,
     verbo: 'Se detectó el',
   },
 ]
-const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) => c.n))]
+const medianas = [
+  incidente.length ? mediana(incidente.map((c) => c.n)) : 0,
+  deteccion.length ? mediana(deteccion.map((c) => c.n)) : 0,
+]
 ---
 
 <Layout
-  title="Cuánto tardan las empresas en avisar de una brecha"
-  description={`La mitad de las entidades tardó ${decimal(medianas[0])} días o más en avisar desde el incidente. Comparamos las fechas de ${total} brechas documentadas en España.`}
+  title="Cuánto tardan las entidades en avisar en Ecuador"
+  description={`Comparamos los días entre incidente, detección y aviso público en ${total} brechas documentadas en Ecuador frente a los plazos de la LOPDP y la Resolución SPDP-SPD-2026-0040-R.`}
 >
   <div class="cifras registros">
     <a class="back" href="/">
       <Icon name="back" />
       Portada
     </a>
-    <h1>Cuánto tardan en avisar</h1>
+    <h1>Plazos de notificación en Ecuador</h1>
     <p class="entradilla">
-      La primera petición de nuestro <a href="/manifiesto/">manifiesto</a> es que las empresas nos avisen
-      en cuanto sepan que una filtración compromete nuestros datos. Esto es lo que tardan.
+      La LOPDP (art. 43) y la Norma Técnica <strong>SPDP-SPD-2026-0040-R</strong> fijan plazos estrictos para
+      notificar vulneraciones de seguridad. Aquí comparamos los tiempos documentados en el registro.
     </p>
     <dl class="claves tres">
       <div>
         <dt>
           días de mediana desde el incidente
           <small>
-            la mitad tardó eso o más, en <b>{incidente.length}</b> casos
+            en <b>{incidente.length}</b> casos con ambas fechas
           </small>
         </dt>
         <dd>{decimal(medianas[0])}</dd>
       </div>
       <div>
         <dt>
-          días de mediana desde que se detectó
+          días de mediana desde la detección
           <small>
-            la mitad tardó eso o más, en <b>{deteccion.length}</b> casos
+            en <b>{deteccion.length}</b> casos con ambas fechas
           </small>
         </dt>
         <dd>{decimal(medianas[1])}</dd>
       </div>
       <div>
         <dt>
-          brechas con alguna de estas fechas
-          <small>
-            de las <b>{brechas.length}</b> del registro
-          </small>
+          plazo legal LOPDP a SPDP y ARCOTEL
+          <small>y 3 días para notificar a titulares afectados</small>
         </dt>
-        <dd>{total}</dd>
+        <dd>5 días</dd>
       </div>
     </dl>
     <div class="pareja">
       {bloques.map(({ titulo, lista }) => (
         <figure class="grafica">
           <h3>{titulo}</h3>
-          <p class="aclaracion">Número de brechas en cada tramo.</p>
-          <Barras datos={repartir(lista)} total={lista.length} />
+          <p class="aclaracion">Número de brechas documentadas en cada tramo.</p>
+          <Barras datos={repartir(lista)} total={Math.max(lista.length, 1)} />
         </figure>
       ))}
     </div>
 
     <section aria-labelledby="leer">
-      <h2 id="leer">Cómo leer estos datos</h2>
+      <h2 id="leer">Qué dice la ley en Ecuador</h2>
       <ul class="notas">
         <li>
-          <strong>Tardar no siempre es incumplir.</strong> Una entidad puede no haberse enterado hasta
-          semanas después o necesitar tiempo para saber a quién afecta.
+          <strong>5 días a la SPDP y ARCOTEL:</strong> El artículo 43 de la LOPDP y la{' '}
+          <Externo href="https://www.spdp.gob.ec/wp-content/uploads/2026/10/SPDP-SPD-2026-0040-r.pdf">
+            Resolución SPDP-SPD-2026-0040-R
+          </Externo>{' '}
+          (emitida el 9 de septiembre de 2026) exigen notificar la vulneración a la SPDP a través del portal{' '}
+          <Externo href="https://servicios.spdp.gob.ec/vulneracion">SISPDP</Externo> y a la ARCOTEL en un
+          término máximo de cinco días desde que se tenga constancia.
         </li>
         <li>
-          <strong>Qué dice la ley.</strong> Tiene 72 horas para avisar a la autoridad desde que conoce la
-          brecha. A las personas debe avisarlas «sin dilación indebida», y solo si hay un alto riesgo para
-          ellas. Son los{' '}
-          <Externo href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679">
-            artículos 33 y 34 del RGPD
-          </Externo>.
+          <strong>3 días a los titulares afectados:</strong> Cuando la vulneración conlleve riesgo para los
+          derechos fundamentales y libertades individuales, el responsable debe notificar a los titulares en un
+          plazo máximo de tres días (y el encargado al responsable en dos días).
         </li>
         <li>
-          <strong>Qué contamos como aviso.</strong> El día en que la entidad avisó a los afectados o lo
-          hizo público. No es el día en que lo notificó a la autoridad, que no suele publicarse.
-        </li>
-        <li>
-          <strong>Faltan muchos casos.</strong> Solo usamos días exactos que figuran en una fuente. Si
-          la empresa no los da, no aparece aquí.
+          <strong>Qué contamos aquí:</strong> Solo usamos fechas exactas confirmadas en fuentes públicas.
+          Tardar varios días desde el inicio del incidente no implica automáticamente incumplimiento si la
+          entidad lo detectó después.
         </li>
       </ul>
     </section>

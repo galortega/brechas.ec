@@ -1,9 +1,9 @@
 /** Datos expuestos con guía propia, del más delicado al menos. La letra es la de cruce.ts. */
 export const datosConGuia = {
   salud: { letra: 's', ruta: '/guias/salud/', nombre: 'Datos de salud', tuyo: 'tus datos de salud' },
-  dni: { letra: 'd', ruta: '/guias/dni/', nombre: 'DNI, NIE o pasaporte', tuyo: 'tu DNI' },
+  dni: { letra: 'd', ruta: '/guias/cedula/', nombre: 'Cédula, RUC o pasaporte', tuyo: 'tu cédula o RUC' },
   tarjeta: { letra: 't', ruta: '/guias/tarjeta/', nombre: 'Tarjeta bancaria', tuyo: 'tu tarjeta' },
-  iban: { letra: 'i', ruta: '/guias/iban/', nombre: 'IBAN', tuyo: 'tu IBAN' },
+  iban: { letra: 'i', ruta: '/guias/cuenta/', nombre: 'Cuenta bancaria', tuyo: 'tu cuenta bancaria' },
   contrasena: { letra: 'c', ruta: '/guias/contrasena/', nombre: 'Contraseña', tuyo: 'tu contraseña' },
   contacto: {
     letra: 'm',
@@ -16,7 +16,6 @@ export const datosConGuia = {
 export type Dato = keyof typeof datosConGuia
 export const datos = Object.keys(datosConGuia) as Dato[]
 
-/** Convierte «dni,iban» en una lista en el orden de las guías. */
 export function leerDatos(lista: string): Dato[] {
   const claves = lista ? lista.split(',') : []
   for (const c of claves) if (!(c in datosConGuia)) throw new Error('Dato expuesto desconocido: ' + c)

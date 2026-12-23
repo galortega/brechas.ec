@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "Entidad": {
+      "title": "Entidad",
+      "description": "Organización pública o privada en Ecuador registrada en brechas.ec.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único en minúsculas sin espacios.",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+$"
+        },
+        "nombre": {
+          "type": "string",
+          "description": "Nombre público de la entidad.",
+          "maxLength": 140
+        },
+        "sector": {
+          "type": "string",
+          "description": "Sector económico o institucional.",
+          "maxLength": 60
+        },
+        "gran_empresa": {
+          "type": "integer",
+          "description": "1 si es gran empresa o institución de gran escala en Ecuador, 0 en caso contrario."
+        },
+        "publica": {
+          "type": "string",
+          "description": "empresa, organismo o null si es privada."
+        },
+        "participacion_publica": {
+          "type": "string",
+          "description": "Detalle de participación estatal minoritaria, si aplica."
+        },
+        "privacidad": {
+          "type": "string",
+          "description": "Correo de contacto del delegado de protección de datos, si consta."
+        }
+      },
+      "required": ["id", "nombre", "sector", "gran_empresa"]
+    },
+    "Brecha": {
+      "title": "Brecha",
+      "description": "Ficha documentada o reivindicación de terceros sobre una brecha de seguridad en Ecuador.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Identificador único <empresa>-<YYYY-MM-DD>.",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "empresa": {
+          "type": "string",
+          "description": "ID de la entidad afectada.",
+          "maxLength": 64
+        },
+        "fecha": {
+          "type": "string",
+          "description": "Fecha ISO (YYYY-MM-DD) del aviso o publicación.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "riesgo": {
+          "type": "string",
+          "description": "Nivel editorial de riesgo: Muy alto, Alto, Medio o Bajo."
+        },
+        "verificacion": {
+          "type": "string",
+          "description": "confirmado o reivindicado (sin confirmación oficial)."
+        },
+        "resumen": {
+          "type": "string",
+          "description": "Resumen breve de datos o impacto.",
+          "maxLength": 140
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Titular de la ficha.",
+          "maxLength": 200
+        },
+        "hechos": {
+          "type": "string",
+          "description": "Relato contrastado del incidente."
+        },
+        "datos": {
+          "type": "string",
+          "description": "Detalle de datos expuestos o potencialmente afectados."
+        },
+        "respuesta": {
+          "type": "string",
+          "description": "Respuesta documentada de la entidad o autoridad."
+        },
+        "consejo": {
+          "type": "string",
+          "description": "Recomendaciones prácticas para titulares en Ecuador."
+        },
+        "revision": {
+          "type": "string",
+          "description": "Última fecha editorial de revisión (YYYY-MM-DD)."
+        },
+        "revisar": {
+          "type": "string",
+          "description": "Fecha de próxima revisión si el alcance está pendiente, o null."
+        },
+        "fuentes": {
+          "type": "array",
+          "description": "Lista de fuentes públicas [titulo, url]."
+        }
+      },
+      "required": ["slug", "empresa", "fecha", "riesgo", "verificacion", "resumen", "titulo", "hechos", "datos", "respuesta", "consejo", "revision"]
+    },
+    "AvisoCifrado": {
+      "title": "AvisoCifrado",
+      "description": "Aviso anónimo cifrado de extremo a extremo en el navegador (AES-GCM + RSA-OAEP), escrito únicamente por el servidor y conservado 30 días.",
+      "type": "object",
+      "properties": {
+        "payload": {
+          "type": "string",
+          "description": "Paquete cifrado en Base64 (clave envuelta + IV + texto cifrado)."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Tamaño del paquete binario en bytes."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Marca temporal ISO de recepción."
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "Marca temporal ISO de caducidad (30 días)."
+        }
+      },
+      "required": ["payload", "sizeBytes", "createdAt", "expiresAt"]
+    }
+  },
+  "firestore": {
+    "/entidades/{entidadId}": {
+      "schema": "Entidad",
+      "description": "Catálogo público de entidades ecuatorianas en el registro (solo lectura pública; escritura exclusiva del servidor)."
+    },
+    "/brechas/{brechaId}": {
+      "schema": "Brecha",
+      "description": "Fichas públicas de brechas confirmadas y reivindicaciones etiquetadas (solo lectura pública; escritura exclusiva del servidor)."
+    },
+    "/avisos/{avisoId}": {
+      "schema": "AvisoCifrado",
+      "description": "Buzón confidencial de avisos cifrados recibidos por /api/aviso (sin acceso directo desde clientes)."
+    }
+  }
+}

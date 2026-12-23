@@ -5,28 +5,21 @@ const { salud, dni, tarjeta, iban, contrasena, contacto } = datosConGuia
 export interface Cruzable {
   letra: string
   nombre: string
-  /** Trazado del icono, de 24 × 24. */
   icono: string
-  /** Los más peligrosos en malas manos: van primero y en rojo. */
   delicado?: boolean
-  /** Guía con lo que se puede hacer. */
   ruta?: string
 }
 
-/**
- * Datos que se pueden juntar entre las brechas de varias empresas, en el orden en que se muestran.
- * La letra los abrevia en /datos/registro.json.
- */
 export const cruzables: Cruzable[] = [
   {
     ...dni,
-    nombre: 'DNI o pasaporte',
+    nombre: 'Cédula, RUC o pasaporte',
     icono: 'M3 5h18v14H3ZM10.5 10.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM5.5 16q3-3.5 6 0M14.5 10H18M14.5 14H18',
     delicado: true,
   },
   {
     letra: 'g',
-    nombre: 'Foto o copia del DNI',
+    nombre: 'Foto o copia de la cédula',
     icono: 'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
     delicado: true,
     ruta: dni.ruta,
@@ -51,7 +44,7 @@ export const cruzables: Cruzable[] = [
   },
   {
     letra: 'q',
-    nombre: 'Seguridad Social',
+    nombre: 'IESS / Seguridad social',
     icono: 'M12 3 3.5 6v5c0 5 4 9 8.5 10 4.5-1 8.5-5 8.5-10V6ZM12 8.5v7M8.5 12h7',
     delicado: true,
   },
@@ -69,7 +62,6 @@ export const cruzables: Cruzable[] = [
     icono: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6',
     ruta: contacto.ruta,
   },
-  // Solo cuando la ficha habla de «datos de contacto» sin decir cuáles.
   {
     letra: 'm',
     nombre: 'Contacto',
@@ -88,11 +80,11 @@ export const cruzables: Cruzable[] = [
   },
   { letra: 'l', nombre: 'Trabajo o estudios', icono: 'M4 8h16v11H4ZM9 8V5h6v3M4 13h16' },
   { letra: 'k', nombre: 'Contratos', icono: 'M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6' },
-  { letra: 'p', nombre: 'Compras', icono: 'M5 8h14l1 13H4ZM8.5 11V7a3.5 3.5 0 0 1 7 0v4' },
+  { letra: 'p', nombre: 'Compras y facturas', icono: 'M5 8h14l1 13H4ZM8.5 11V7a3.5 3.5 0 0 1 7 0v4' },
   { letra: 'r', nombre: 'Viajes y reservas', icono: 'M4 8h16v12H4ZM9 8V4h6v4M8.5 8v12M15.5 8v12' },
   {
     letra: 'v',
-    nombre: 'Vehículo',
+    nombre: 'Vehículo / placa',
     icono: 'M3 17v-5l2.5-6h13L21 12v5ZM3 12h18M6 17v2.5M18 17v2.5M6.5 14.5h1M16.5 14.5h1',
   },
 ]

@@ -1,11 +1,13 @@
 ---
 import Icon from './Icon.astro'
-import type { Distintivos } from '../data/registro'
+import type { Distintivos, Verificacion } from '../data/registro'
 
 interface Props {
   empresa?: Distintivos & { nombre: string }
   /** El alcance de la brecha sigue sin aclararse. */
   porConfirmar?: boolean
+  /** Estado de verificación editorial (confirmado vs reivindicado por terceros). */
+  verificacion?: Verificacion
   /** Enlaza cada etiqueta con los criterios. No sirve dentro de otro enlace. */
   enlaces?: boolean
   /** Muestra solo iconos, con el detalle al pasar el cursor. Para las listas. */
@@ -13,38 +15,37 @@ interface Props {
   /** Usa el sprite SVG de la página en lugar de repetir los trazados. */
   sprite?: boolean
 }
-const { empresa, porConfirmar, enlaces, iconos, sprite } = Astro.props
-const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa ?? {}
+const { empresa, porConfirmar, verificacion, enlaces, iconos, sprite } = Astro.props
+const { gran_empresa, publica, participacion_publica } = empresa ?? {}
+const esReivindicado = verificacion === 'reivindicado'
 const etiquetas = [
-  porConfirmar && {
-    clase: 'pendiente' as const,
-    fija: 'pendiente',
-    texto: 'Alcance por confirmar',
-    detalle: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
+  esReivindicado && {
+    clase: 'reivindicado' as const,
+    fija: 'reivindicado',
+    texto: 'Reivindicado · sin confirmación oficial',
+    detalle: 'Reivindicado por terceros sin confirmación oficial de la entidad ni de la SPDP',
   },
-  ibex35 && {
-    clase: 'ibex' as const,
-    fija: ibex35 === nombre ? 'ibex-propia' : undefined,
-    texto: (ibex35 === nombre ? '' : ibex35 + ' · ') + 'IBEX 35',
-    detalle:
-      ibex35 === nombre
-        ? 'Forma parte del IBEX 35'
-        : `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
-  },
+  porConfirmar &&
+    !esReivindicado && {
+      clase: 'pendiente' as const,
+      fija: 'pendiente',
+      texto: 'Alcance por confirmar',
+      detalle: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
+    },
   publica && {
     clase: 'publica' as const,
     fija: publica === 'empresa' ? 'publica-empresa' : 'publica-organismo',
     texto: publica === 'empresa' ? 'Empresa pública' : 'Organismo público',
     detalle:
       publica === 'empresa'
-        ? 'Empresa pública: más de la mitad de su capital es público'
-        : 'Organismo público: forma parte de una administración pública o depende de ella',
+        ? 'Empresa pública ecuatoriana (EP)'
+        : 'Organismo o institución pública del Estado ecuatoriano',
   },
   gran_empresa && {
     clase: 'factura' as const,
     fija: 'factura',
-    texto: 'Factura +1.000 M€',
-    detalle: 'Factura más de 1.000 millones de euros al año',
+    texto: 'Gran empresa',
+    detalle: 'Gran empresa en Ecuador',
   },
   participacion_publica && {
     clase: 'participada' as const,

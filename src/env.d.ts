@@ -1,37 +1,26 @@
-declare module 'cloudflare:workers' {
-  export const env: {
-    DB: import('@cloudflare/workers-types').D1Database
-    AVISOS: import('@cloudflare/workers-types').KVNamespace
-    TURNSTILE?: string
+declare module 'virtual:ecuador-portada' {
+  export interface EstadisticasEcuador {
+    actualizado: string
+    resumen: {
+      denunciasTicTotal: number
+      denunciasTicUltimoAnio: number
+      denunciasTicAnio: string
+      denunciasTicPrevio: number
+      victimasRansomwareTotal: number
+      victimasRansomware2026: number
+      victimasRansomware2025: number
+      sancionesSpdpUsd: number
+      sancionesSpdpCasos: number
+      plazoSpdpDias: number
+      plazoTitularesDias: number
+    }
+    delitosTicAnual: { periodo: string; valor: number; fuente: string }[]
+    ransomwareAnual: { periodo: string; valor: number; fuente: string }[]
+    ransomwareSectores: [string, number][]
+    gruposActivos: [string, number][]
+    fuentes: { titulo: string; organizacion: string; fecha: string; url: string }[]
   }
-  export const exports: {
-    Limite: import('@cloudflare/workers-types').DurableObjectNamespace<import('./limite').Limite>
-  }
-  export const DurableObject: typeof import('@cloudflare/workers-types').CloudflareWorkersModule.DurableObject
-  export const waitUntil: (tarea: Promise<unknown>) => void
-}
-
-declare module 'virtual:aepd-portada' {
-  export interface PortadaAepd {
-    mes: string
-    mesSolo: string
-    year: string
-    previo: string
-    url: string
-    formulario: number
-    recibidas: number
-    anteriorMesSolo: string
-    variacion: number
-    totalPrevio: number
-    totalActual: number
-    veces: number
-    malintencionado: number
-    personasUltimo: number
-    medios: [string, number][]
-    severidad: [string, number][]
-    notificaciones: import('./data/aepd-formato').SerieBase
-  }
-  export const portadaAepd: PortadaAepd
+  export const portadaEcuador: EstadisticasEcuador
 }
 
 declare module 'virtual:registro-estatico' {
@@ -39,15 +28,11 @@ declare module 'virtual:registro-estatico' {
     sector: string
     slug: string
     fechaMs: number
-    /** Datos que la ficha da por expuestos o posiblemente expuestos. */
     expuestos: import('./data/guias').Dato[]
-    /** Días exactos documentados, o null si las fuentes no los dan. */
     incidente: string | null
     deteccion: string | null
     aviso: string
-    /** Proveedor o ataque que causó la brecha. */
     origen: string | null
-    /** 1 si se atribuye a un proveedor sin nombrarlo. */
     proveedor_anonimo: number
     privacidad: string | null
     sancion: import('./data/registro').Sancion | null
@@ -56,7 +41,6 @@ declare module 'virtual:registro-estatico' {
     id: string
     nombre: string
     sector: string
-    /** Correo de protección de datos que la entidad ha dado a los afectados. */
     privacidad: string | null
   }
   export interface Origen {
@@ -68,7 +52,6 @@ declare module 'virtual:registro-estatico' {
     e: [
       id: string,
       nombre: string,
-      ibex35: string | null,
       gran_empresa: number,
       publica: 'empresa' | 'organismo' | null,
       participacion_publica: string | null,
@@ -81,8 +64,8 @@ declare module 'virtual:registro-estatico' {
       resumen: string,
       extraNorm: string,
       revisar: 0 | 1,
-      /** Letras de los datos expuestos, como «dneo». Ver cruzables en cruce.ts. */
       expuestos: string,
+      reivindicado: 0 | 1,
     ][]
   }
   export const brechas: BrechaEstatica[]

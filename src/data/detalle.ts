@@ -1,6 +1,5 @@
 import { codigoDatos, type Dato } from './guias.ts'
 
-// Se buscan en el texto en minúsculas y sin tildes.
 const patrones: [letra: string, patron: RegExp][] = [
   [
     'n',
@@ -8,46 +7,40 @@ const patrones: [letra: string, patron: RegExp][] = [
   ],
   [
     'g',
-    /(copias?|imagen|imagenes|fotocopias?) (escaneadas? )?(de los?|del|de) (dni|documento|pasaporte)|documentos? de identidad escaneados|selfis?\b|selfies?\b|imagen del rostro|\bfoto(grafia)?s?\b/,
+    /(copias?|imagen|imagenes|fotocopias?) (escaneadas? )?(de la |de los?|del|de )?(cedula|dni|documento|pasaporte)|documentos? de identidad escaneados|biometria|reconocimiento facial|selfis?\b|selfies?\b|\bfoto(grafia)?s?\b/,
   ],
   ['f', /(fecha|ano|lugar) (y el lugar )?de nacimiento/],
   ['e', /\bcorreos?\b(?! postal)/],
-  ['o', /\btelefonos?\b|\bmoviles\b|\bmovil\b/],
+  ['o', /\btelefonos?\b|\bcelulares?\b|\bmoviles\b|\bmovil\b/],
   ['a', /\bdireccion(es)?\b(?! (ip|de correo|del? correo|electronica|profesional))|\bdomicilios?\b/],
-  ['q', /seguridad social/],
+  ['q', /seguridad social|\biess\b|\bbiess\b/],
   ['x', /\bsexo\b|(?<!violencia de )\bgenero\b|\bnacionalidad\b|estado civil/],
   [
     'l',
-    /\bnominas?\b(?! de (empleados|la plantilla))|salariales|laborales|\bpuestos?\b|curriculos?|\bprofesion\b|situacion laboral|academicos?|\bnotas?\b(?! guardadas| de sesion)|curso realizado|demandante de empleo|perfil profesional/,
+    /\bnominas?\b(?! de (empleados|la plantilla))|salariales|laborales|\bpuestos?\b|curriculos?|\bprofesion\b|situacion laboral|academicos?|nivel educativo/,
   ],
-  ['k', /\bpolizas?\b|\bcontratos?\b|\bcups\b|comercializadora|productos? contratados?/],
+  ['k', /\bpolizas?\b|\bcontratos?\b|productos? contratados?/],
   [
     'p',
-    /\bpedidos?\b|(?<!tarjeta para )\bcompras?\b|comprados|precio del producto|(?<!se cobran las )\bfacturas?\b|historial de facturacion/,
+    /\bpedidos?\b|(?<!tarjeta para )\bcompras?\b|comprados|(?<!se cobran las )\bfacturas?\b|facturacion/,
   ],
   [
     'r',
-    /\breservas?\b|\bestancia\b|\bbilletes?\b|\btrayectos\b|\bhotel(es)?\b|\bviajes\b|alojamiento|datos de vuelos/,
+    /\breservas?\b|\bestancia\b|\bbilletes?\b|\btrayectos\b|\bhotel(es)?\b|\bviajes\b|alojamiento/,
   ],
-  ['v', /\bmatriculas?\b|bastidor/],
+  ['v', /\bplacas?\b|\bmatriculas?\b|vehicular(es)?|licencias? de conducir/],
 ]
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-/** Desde aquí, la frase dice qué queda fuera, qué se ignora o qué asegura solo el atacante. */
 const descarte =
-  /\b(no|ni|sin|exclu\w+|descart\w+|niega|nego|atacantes? (dicen?|afirm\w+|asegur\w+)|qilin afirma|los atacantes aseguran)\b.*/
+  /\b(no|ni|sin|exclu\w+|descart\w+|niega|nego|atacantes? (dicen?|afirm\w+|asegur\w+)|grupo atacante afirma)\b.*/
 const sinConfirmar = /^(no hay datos afectados confirmados|sin confirmar|no ha confirmado)/
 
-/**
- * Letras de `cruzables` que cita el texto de una ficha. Los datos con guía salen de `expuestos`, que se
- * revisa a mano. El resto se busca en el texto, sin lo que la entidad excluye.
- */
 export function detallar(texto: string, expuestos: Dato[]) {
   const limpio = sinTildes(texto)
   const afirmado = sinConfirmar.test(limpio)
     ? ''
     : limpio
-        // Lo que sigue a «De la plantilla» es de empleados, y la lista es de clientes.
         .replace(/(^|\. )de la plantilla.*/, '')
         .split(/[.;:]\s+/)
         .filter((frase) => !frase.includes('fue un error'))

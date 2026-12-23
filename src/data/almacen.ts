@@ -1,9 +1,14 @@
-import { env, waitUntil } from 'cloudflare:workers'
-import { slug, type Brecha, type Distintivos, type Empresa, type Resumen, type Riesgo } from './registro'
+import { brechas as brechasEstaticas, empresas as empresasEstaticas } from 'virtual:registro-estatico'
+import { getAdminFirestore } from './firestore'
+import {
+  type Brecha,
+  type Distintivos,
+  type Empresa,
+  type Resumen,
+  type Riesgo,
+  type Verificacion,
+} from './registro'
 
-// El registro cabe en memoria y solo cambia con las migraciones. Se lee entero una vez por versión y
-// se guarda en dos copias compactas en la caché de Cloudflare: el índice ligero (para portada,
-// listas, sitemap y RSS) y los textos largos con fuentes (solo para fichas, historiales y MCP).
 export interface Entidad extends Distintivos {
   id: string
   nombre: string
@@ -25,13 +30,11 @@ export interface Detalle {
 
 export interface Indice {
   version: string
-  /** De la más reciente a la más antigua (mismo día: primero la última añadida). */
   brechas: Entrada[]
   entidades: Map<string, Entidad>
   porSlug: Map<string, Entrada>
   porEmpresa: Map<string, Entrada[]>
-  totales: { brechas: number; empresas: number; revision: string }
-  // Vistas derivadas perezosas: solo se construyen si el isolate sirve una ruta que las necesita.
+  totales: { brechas: number; empresas: number; revision: string; confirmadas: number; reivindicadas: number }
   porSector: () => Map<string, Entrada[]>
   porAnio: () => Map<string, Entrada[]>
   reiteradas: () => Set<string>
@@ -46,265 +49,84 @@ export interface Detalles {
   porSlug: Map<string, Detalle>
 }
 
-type FilaEntidad = [
-  id: string,
-  nombre: string,
-  sector: string,
-  ibex35: string | null,
-  gran_empresa: number,
-  publica: 'empresa' | 'organismo' | null,
-  participacion_publica: string | null,
-]
-type FilaIndice = [
-  empresa: string,
-  fecha: string,
-  riesgo: Riesgo,
-  resumen: string,
-  titulo: string,
-  datos: string,
-  revision: string,
-  revisar: string | null,
-]
-type FilaDetalle = [id: string, hechos: string, respuesta: string, consejo: string]
-type FilaFuente = [id: string, titulo: string, url: string]
-
-interface CopiaIndice {
-  v: string
-  e: FilaEntidad[]
-  b: FilaIndice[]
-}
-
-interface CopiaDetalle {
-  v: string
-  b: FilaDetalle[]
-  f: FilaFuente[]
-}
-
-interface Comprobacion {
-  version: string
-  hora: number
-}
-
-const intervaloSuave = 5 * 60_000
-const intervaloDuro = 15 * 60_000
-const formato = '1'
+const ttlMs = 5 * 60_000
 const alfabetico = new Intl.Collator('es').compare
-const ultimaMigracion =
-  "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
-const sqlBrechas =
-  'SELECT rowid, empresa, fecha, riesgo, resumen, titulo, hechos, datos, respuesta, consejo, revision, revisar FROM brechas'
-const sqlEmpresas =
-  'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas'
-const sqlFuentes = 'SELECT empresa, fecha, orden, titulo, url FROM fuentes'
 
-// La versión puede leerse de la réplica más cercana. Solo tiene efecto si se activan las réplicas de lectura en D1.
-const dbLectura = () =>
-  typeof env.DB.withSession === 'function' ? env.DB.withSession('first-unconstrained') : env.DB
+let cache: { expira: number; indice: Indice; detalles: Detalles } | undefined
+let cargando: Promise<{ indice: Indice; detalles: Detalles }> | undefined
 
-// Cada centro de datos de Cloudflare comparte estas copias entre sus procesos.
-// La clave usa la versión del formato y no BRECHAS_BUILD para conservar la caché entre despliegues de la web.
-const cache = () => (caches as unknown as { default: Cache }).default
-const clave = (nombre: string) =>
-  `${import.meta.env.SITE}/_registro?${new URLSearchParams({ nombre, formato })}`
-async function recuperar<T>(nombre: string) {
-  return (await cache().match(clave(nombre)))?.json() as Promise<T | undefined>
-}
-function guardar(nombre: string, datos: object) {
-  const headers = { 'Cache-Control': 'public, s-maxage=604800' }
-  waitUntil(cache().put(clave(nombre), Response.json(datos, { headers })))
-}
-
-let comprobacion: Comprobacion | undefined
-let comprobando: Promise<void> | undefined
-let refrescando: Promise<void> | undefined
-let indiceMemoria: Indice | undefined
-let detallesMemoria: Detalles | undefined
-let cargandoIndice: Promise<Indice> | undefined
-let cargandoDetalles: Promise<Detalles> | undefined
-let cargandoDB: Promise<{ indice: CopiaIndice; detalle: CopiaDetalle }> | undefined
-let kvSinDatosHasta = 0
-
-function anotar(version: string, hora: number) {
-  comprobacion = { version, hora }
-  guardar('version', comprobacion)
-}
-
-async function recuperarKV<T>(nombre: string): Promise<T | undefined> {
-  if (import.meta.env.DEV || Date.now() < kvSinDatosHasta) return undefined
-  try {
-    const valor = await env.AVISOS.get<T>('datos-' + nombre, { type: 'json', cacheTtl: 86400 })
-    return valor ?? undefined
-  } catch {
-    return undefined
-  }
-}
-
-async function versionDesdeKV(): Promise<string | undefined> {
-  if (import.meta.env.DEV || Date.now() < kvSinDatosHasta) return undefined
-  try {
-    const valor = await env.AVISOS.get('datos-version', { cacheTtl: 60 })
-    if (!valor) kvSinDatosHasta = Date.now() + intervaloDuro
-    return valor ?? undefined
-  } catch {
-    return undefined
-  }
-}
-
-function comprobar() {
-  if (!comprobando) {
-    comprobando = (async () => {
-      const hora = Date.now()
-      // Si scripts/datos.mjs --remoto publicó la versión en KV, se lee en el borde sin tocar D1.
-      const desdeKv = await versionDesdeKV()
-      if (desdeKv) {
-        anotar(desdeKv, hora)
-        return
-      }
-      const fila = await dbLectura().prepare(ultimaMigracion).first<{ version: string }>()
-      anotar(fila!.version, hora)
-    })().finally(() => {
-      comprobando = undefined
-    })
-  }
-  return comprobando
-}
-
-/** Versión de los datos. Un cambio tarda cinco minutos en verse y, si no hay visitas, quince como máximo. */
-export async function version() {
-  const edad = () => Date.now() - (comprobacion?.hora ?? 0)
-  // En desarrollo, los cambios se ven al momento.
-  if (import.meta.env.DEV) await comprobar()
-  else if (edad() > intervaloSuave) {
-    if (!refrescando) {
-      refrescando = (async () => {
-        const guardada = await recuperar<Comprobacion>('version')
-        if (guardada && guardada.hora > (comprobacion?.hora ?? 0)) comprobacion = guardada
-        if (edad() > intervaloDuro) {
-          // Si la base de datos no responde, sirve la última copia conocida y lo reintenta en cinco minutos.
-          await comprobar().catch((error) => {
-            if (!comprobacion) throw error
-            comprobacion = { ...comprobacion, hora: Date.now() }
-          })
-        } else if (edad() > intervaloSuave) {
-          waitUntil(comprobar().catch(() => {}))
-        }
-      })().finally(() => {
-        refrescando = undefined
-      })
-    }
-    if (!comprobacion || edad() > intervaloDuro) await refrescando
-    else waitUntil(refrescando.catch(() => {}))
-  }
-  return comprobacion!.version
-}
-
-type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'> & { rowid: number }
-interface FilaFuenteDB {
-  empresa: string
-  fecha: string
-  orden: number
-  titulo: string
-  url: string
-}
-
-function cargarDesdeDB() {
-  if (!cargandoDB) {
-    cargandoDB = (async () => {
-      const hora = Date.now()
-      const { DB: db } = env
-      // Siempre de la base principal: una réplica atrasada guardaría datos viejos con la versión nueva.
-      // Sin ORDER BY en SQL: evita recorrer índices secundarios + lecturas aleatorias en D1 (~45 % menos rows_read).
-      const [migracion, brechasRes, entidadesRes, fuentesRes] = await db.batch([
-        db.prepare(ultimaMigracion),
-        db.prepare(sqlBrechas),
-        db.prepare(sqlEmpresas),
-        db.prepare(sqlFuentes),
-      ])
-      const v = (migracion.results[0] as { version: string }).version
-      const brechasRaw = brechasRes.results as FilaBrechaDB[]
-      // rowid crece con cada alta: el mismo día, primero la última añadida.
-      brechasRaw.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.rowid - a.rowid))
-      const fuentesPorCaso = Map.groupBy(fuentesRes.results as FilaFuenteDB[], (f) => slug(f))
-      const fuentesOrdenadas: FilaFuente[] = []
-      for (const [id, lista] of fuentesPorCaso) {
-        if (lista.length > 1) lista.sort((a, b) => a.orden - b.orden)
-        for (const f of lista) fuentesOrdenadas.push([id, f.titulo, f.url])
-      }
-      const indice: CopiaIndice = {
-        v,
-        e: (entidadesRes.results as Entidad[]).map((e) => [
-          e.id,
-          e.nombre,
-          e.sector,
-          e.ibex35,
-          e.gran_empresa,
-          e.publica,
-          e.participacion_publica,
-        ]),
-        b: brechasRaw.map((b) => [
-          b.empresa,
-          b.fecha,
-          b.riesgo,
-          b.resumen,
-          b.titulo,
-          b.datos,
-          b.revision,
-          b.revisar,
-        ]),
-      }
-      const detalle: CopiaDetalle = {
-        v,
-        b: brechasRaw.map((b) => [slug(b), b.hechos, b.respuesta, b.consejo]),
-        f: fuentesOrdenadas,
-      }
-      anotar(v, hora)
-      guardar('i:' + v, indice)
-      guardar('d:' + v, detalle)
-      return { indice, detalle }
-    })().finally(() => {
-      cargandoDB = undefined
-    })
-  }
-  return cargandoDB
-}
-
-function construirIndice(copia: CopiaIndice): Indice {
+function construirDesdeListas(
+  versionStr: string,
+  entidadesLista: Entidad[],
+  brechasLista: {
+    empresa: string
+    fecha: string
+    riesgo: Riesgo
+    verificacion: Verificacion
+    resumen: string
+    titulo: string
+    datos: string
+    revision: string
+    revisar: string | null
+    hechos: string
+    respuesta: string
+    consejo: string
+    fuentes: [string, string][]
+    orden?: number
+  }[],
+): { indice: Indice; detalles: Detalles } {
   const entidades = new Map<string, Entidad>()
-  for (const [id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica] of copia.e)
-    entidades.set(id, { id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica })
+  for (const e of entidadesLista) entidades.set(e.id, e)
 
-  const brechas: Entrada[] = new Array(copia.b.length)
+  const ordenadas = [...brechasLista].sort((a, b) =>
+    a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : (a.orden ?? 0) - (b.orden ?? 0),
+  )
+
+  const brechas: Entrada[] = []
   const porSlug = new Map<string, Entrada>()
   const porEmpresa = new Map<string, Entrada[]>()
+  const detallesPorSlug = new Map<string, Detalle>()
   let ultimaRevision = ''
+  let confirmadas = 0
+  let reivindicadas = 0
 
-  for (let i = 0; i < copia.b.length; i++) {
-    const [empresa, fecha, riesgo, resumen, titulo, datos, revision, revisar] = copia.b[i]
-    const entidad = entidades.get(empresa)!
-    const id = empresa + '-' + fecha
+  for (const b of ordenadas) {
+    const entidad = entidades.get(b.empresa)
+    if (!entidad) continue
+    const id = `${b.empresa}-${b.fecha}`
+    const verificacion: Verificacion = b.verificacion === 'reivindicado' ? 'reivindicado' : 'confirmado'
+    if (verificacion === 'reivindicado') reivindicadas++
+    else confirmadas++
+
     const entrada: Entrada = {
-      empresa,
+      empresa: b.empresa,
       nombre: entidad.nombre,
-      ibex35: entidad.ibex35,
       gran_empresa: entidad.gran_empresa,
       publica: entidad.publica,
       participacion_publica: entidad.participacion_publica,
-      fecha,
-      riesgo,
-      resumen,
-      titulo,
-      datos,
-      revision,
-      revisar,
+      fecha: b.fecha,
+      riesgo: b.riesgo,
+      verificacion,
+      resumen: b.resumen,
+      titulo: b.titulo,
+      datos: b.datos,
+      revision: b.revision,
+      revisar: b.revisar,
       slug: id,
-      fechaMs: Date.parse(fecha),
+      fechaMs: Date.parse(b.fecha),
     }
-    brechas[i] = entrada
+    brechas.push(entrada)
     porSlug.set(id, entrada)
-    if (revision > ultimaRevision) ultimaRevision = revision
+    detallesPorSlug.set(id, {
+      hechos: b.hechos,
+      respuesta: b.respuesta,
+      consejo: b.consejo,
+      fuentes: b.fuentes,
+    })
+    if (b.revision > ultimaRevision) ultimaRevision = b.revision
 
-    let listaEmpresa = porEmpresa.get(empresa)
-    if (!listaEmpresa) porEmpresa.set(empresa, (listaEmpresa = []))
+    let listaEmpresa = porEmpresa.get(b.empresa)
+    if (!listaEmpresa) porEmpresa.set(b.empresa, (listaEmpresa = []))
     listaEmpresa.push(entrada)
   }
 
@@ -329,13 +151,19 @@ function construirIndice(copia: CopiaIndice): Indice {
     return cacheAnio
   }
 
-  return {
-    version: copia.v,
+  const indice: Indice = {
+    version: versionStr,
     brechas,
     entidades,
     porSlug,
     porEmpresa,
-    totales: { brechas: brechas.length, empresas: porEmpresa.size, revision: ultimaRevision },
+    totales: {
+      brechas: brechas.length,
+      empresas: porEmpresa.size,
+      revision: ultimaRevision,
+      confirmadas,
+      reivindicadas,
+    },
     porSector: () => {
       if (!cacheSector) {
         cacheSector = new Map()
@@ -360,11 +188,10 @@ function construirIndice(copia: CopiaIndice): Indice {
       if (!cacheEmpresas) {
         cacheEmpresas = []
         for (const [id, casos] of porEmpresa) {
-          const { nombre, ibex35, gran_empresa, publica, participacion_publica } = entidades.get(id)!
+          const { nombre, gran_empresa, publica, participacion_publica } = entidades.get(id)!
           cacheEmpresas.push({
             id,
             nombre,
-            ibex35,
             gran_empresa,
             publica,
             participacion_publica,
@@ -386,87 +213,160 @@ function construirIndice(copia: CopiaIndice): Indice {
         a.revision < b.revision ? 1 : a.revision > b.revision ? -1 : 0,
       )),
   }
+
+  return { indice, detalles: { version: versionStr, porSlug: detallesPorSlug } }
 }
 
-function construirDetalles(copia: CopiaDetalle): Detalles {
-  const fuentes = new Map<string, [string, string][]>()
-  for (const [id, titulo, url] of copia.f) {
-    let lista = fuentes.get(id)
-    if (!lista) fuentes.set(id, (lista = []))
-    lista.push([titulo, url])
-  }
-  const porSlug = new Map<string, Detalle>()
-  for (const [id, hechos, respuesta, consejo] of copia.b)
-    porSlug.set(id, { hechos, respuesta, consejo, fuentes: fuentes.get(id) ?? [] })
-  return { version: copia.v, porSlug }
+function construirDesdeEstatico() {
+  return construirDesdeListas(
+    'static-' + import.meta.env.BRECHAS_BUILD,
+    empresasEstaticas.map((e) => ({
+      id: e.id,
+      nombre: e.nombre,
+      sector: e.sector,
+      gran_empresa: e.gran_empresa,
+      publica: e.publica,
+      participacion_publica: e.participacion_publica,
+    })),
+    brechasEstaticas.map((b, i) => ({
+      empresa: b.empresa,
+      fecha: b.fecha,
+      riesgo: b.riesgo,
+      verificacion: b.verificacion,
+      resumen: b.resumen,
+      titulo: b.titulo,
+      datos: b.datos,
+      revision: b.revision,
+      revisar: b.revisar,
+      hechos: b.hechos,
+      respuesta: b.respuesta,
+      consejo: b.consejo,
+      fuentes: b.fuentes,
+      orden: i,
+    })),
+  )
 }
 
-async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
-  const enCache = await recuperar<CopiaIndice>('i:' + actual)
-  if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaIndice>('i:' + actual)
-  if (enKv) {
-    guardar('i:' + actual, enKv)
-    return enKv
+async function cargar(): Promise<{ indice: Indice; detalles: Detalles }> {
+  const ahora = Date.now()
+  if (cache && ahora < cache.expira) return cache
+  if (!cargando) {
+    cargando = (async () => {
+      const db = getAdminFirestore()
+      if (db) {
+        try {
+          const [entSnap, breSnap] = await Promise.all([
+            db.collection('entidades').get(),
+            db.collection('brechas').get(),
+          ])
+          if (entSnap.empty || breSnap.empty) {
+            try {
+              const batch = db.batch()
+              for (const e of empresasEstaticas) {
+                batch.set(db.collection('entidades').doc(e.id), {
+                  id: e.id,
+                  nombre: e.nombre,
+                  sector: e.sector,
+                  gran_empresa: e.gran_empresa ?? 0,
+                  publica: e.publica ?? null,
+                  participacion_publica: e.participacion_publica ?? null,
+                  privacidad: e.privacidad ?? null,
+                })
+              }
+              for (const [idx, b] of brechasEstaticas.entries()) {
+                batch.set(db.collection('brechas').doc(b.slug), {
+                  slug: b.slug,
+                  orden: idx,
+                  empresa: b.empresa,
+                  fecha: b.fecha,
+                  riesgo: b.riesgo,
+                  verificacion: b.verificacion ?? 'confirmado',
+                  resumen: b.resumen,
+                  titulo: b.titulo,
+                  hechos: b.hechos,
+                  datos: b.datos,
+                  respuesta: b.respuesta,
+                  consejo: b.consejo,
+                  revision: b.revision,
+                  revisar: b.revisar ?? null,
+                  expuestos: b.expuestos.join(','),
+                  incidente: b.incidente ?? null,
+                  deteccion: b.deteccion ?? null,
+                  aviso: b.aviso ?? b.fecha,
+                  origen: b.origen ?? null,
+                  proveedor_anonimo: b.proveedor_anonimo ?? 0,
+                  fuentes: b.fuentes.map(([titulo, url]) => ({ titulo, url })),
+                  sancion: b.sancion ?? null,
+                })
+              }
+              await batch.commit()
+            } catch (seedErr) {
+              console.warn('Firestore auto-seed skipped:', seedErr instanceof Error ? seedErr.message : seedErr)
+            }
+          }
+          if (!entSnap.empty && !breSnap.empty) {
+            const entidadesLista: Entidad[] = entSnap.docs.map((doc) => {
+              const d = doc.data()
+              return {
+                id: String(d.id ?? doc.id),
+                nombre: String(d.nombre),
+                sector: String(d.sector),
+                gran_empresa: Number(d.gran_empresa ?? 0),
+                publica: d.publica === 'empresa' || d.publica === 'organismo' ? d.publica : null,
+                participacion_publica: d.participacion_publica ? String(d.participacion_publica) : null,
+              }
+            })
+            const brechasLista = breSnap.docs.map((doc) => {
+              const d = doc.data()
+              const rawFuentes = Array.isArray(d.fuentes) ? d.fuentes : []
+              const fuentes: [string, string][] = rawFuentes.map((f: any) =>
+                Array.isArray(f) ? [String(f[0]), String(f[1] ?? '')] : [String(f.titulo ?? ''), String(f.url ?? '')],
+              )
+              return {
+                empresa: String(d.empresa),
+                fecha: String(d.fecha),
+                riesgo: d.riesgo as Riesgo,
+                verificacion: (d.verificacion === 'reivindicado' ? 'reivindicado' : 'confirmado') as Verificacion,
+                resumen: String(d.resumen),
+                titulo: String(d.titulo),
+                datos: String(d.datos),
+                revision: String(d.revision),
+                revisar: d.revisar ? String(d.revisar) : null,
+                hechos: String(d.hechos),
+                respuesta: String(d.respuesta),
+                consejo: String(d.consejo),
+                fuentes,
+                orden: typeof d.orden === 'number' ? d.orden : 0,
+              }
+            })
+            const built = construirDesdeListas(`fs-${brechasLista.length}-${Date.now()}`, entidadesLista, brechasLista)
+            cache = { expira: Date.now() + ttlMs, ...built }
+            return built
+          }
+        } catch (err) {
+          console.warn('Firestore read fallback to build-time snapshot:', err instanceof Error ? err.message : err)
+        }
+      }
+      const fallback = construirDesdeEstatico()
+      cache = { expira: Date.now() + 60_000, ...fallback }
+      return fallback
+    })().finally(() => {
+      cargando = undefined
+    })
   }
-  return (await cargarDesdeDB()).indice
+  return cargando
 }
 
-async function obtenerCopiaDetalle(actual: string): Promise<CopiaDetalle> {
-  const enCache = await recuperar<CopiaDetalle>('d:' + actual)
-  if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaDetalle>('d:' + actual)
-  if (enKv) {
-    guardar('d:' + actual, enKv)
-    return enKv
-  }
-  return (await cargarDesdeDB()).detalle
+export async function version() {
+  return (await cargar()).indice.version
 }
 
 export async function leerIndice(): Promise<Indice> {
-  if (!import.meta.env.DEV && !comprobacion) {
-    // En un centro de datos sin «version» en caché, consulta KV o carga todo en una sola ida a D1.
-    if (!cargandoIndice) {
-      cargandoIndice = (async () => {
-        comprobacion ??= await recuperar<Comprobacion>('version')
-        if (!comprobacion) {
-          const desdeKv = await versionDesdeKV()
-          if (desdeKv) anotar(desdeKv, Date.now())
-        }
-        const copia = comprobacion && (await obtenerCopiaIndice(await version()))
-        indiceMemoria = construirIndice(copia ?? (await cargarDesdeDB()).indice)
-        return indiceMemoria
-      })().finally(() => {
-        cargandoIndice = undefined
-      })
-    }
-    return cargandoIndice
-  }
-  const actual = await version()
-  if (indiceMemoria?.version === actual) return indiceMemoria
-  if (!cargandoIndice) {
-    cargandoIndice = (async () => {
-      indiceMemoria = construirIndice(await obtenerCopiaIndice(actual))
-      return indiceMemoria
-    })().finally(() => {
-      cargandoIndice = undefined
-    })
-  }
-  return cargandoIndice
+  return (await cargar()).indice
 }
 
 export async function leerDetalles(): Promise<Detalles> {
-  const actual = await version()
-  if (detallesMemoria?.version === actual) return detallesMemoria
-  if (!cargandoDetalles) {
-    cargandoDetalles = (async () => {
-      detallesMemoria = construirDetalles(await obtenerCopiaDetalle(actual))
-      return detallesMemoria
-    })().finally(() => {
-      cargandoDetalles = undefined
-    })
-  }
-  return cargandoDetalles
+  return (await cargar()).detalles
 }
 
 export function completarBrecha(entrada: Entrada, detalle: Detalle): Brecha {

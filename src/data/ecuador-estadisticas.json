@@ -1,0 +1,107 @@
+{
+  "actualizado": "2026-12-23",
+  "resumen": {
+    "denunciasTicTotal": 36881,
+    "denunciasTicUltimoAnio": 11606,
+    "denunciasTicAnio": "2025",
+    "denunciasTicPrevio": 9497,
+    "victimasRansomwareTotal": 43,
+    "victimasRansomware2026": 18,
+    "victimasRansomware2025": 10,
+    "sancionesSpdpUsd": 454500.17,
+    "sancionesSpdpCasos": 2,
+    "plazoSpdpDias": 5,
+    "plazoTitularesDias": 3
+  },
+  "delitosTicAnual": [
+    {
+      "periodo": "2022",
+      "valor": 7465,
+      "fuente": "https://www.ministeriodelinterior.gob.ec/wp-content/uploads/downloads/2026/08/Boletin-Ciberdelincuencia-en-el-Ecuador-panorama-nacional.pdf"
+    },
+    {
+      "periodo": "2023",
+      "valor": 8313,
+      "fuente": "https://www.ministeriodelinterior.gob.ec/wp-content/uploads/downloads/2026/08/Boletin-Ciberdelincuencia-en-el-Ecuador-panorama-nacional.pdf"
+    },
+    {
+      "periodo": "2024",
+      "valor": 9497,
+      "fuente": "https://www.ministeriodelinterior.gob.ec/wp-content/uploads/downloads/2026/08/Boletin-Ciberdelincuencia-en-el-Ecuador-panorama-nacional.pdf"
+    },
+    {
+      "periodo": "2025",
+      "valor": 11606,
+      "fuente": "https://www.ministeriodelinterior.gob.ec/wp-content/uploads/downloads/2026/08/Boletin-Ciberdelincuencia-en-el-Ecuador-panorama-nacional.pdf"
+    }
+  ],
+  "ransomwareAnual": [
+    {
+      "periodo": "2022",
+      "valor": 4,
+      "fuente": "https://www.ransomware.live/countrymap/EC"
+    },
+    {
+      "periodo": "2023",
+      "valor": 5,
+      "fuente": "https://www.ransomware.live/countrymap/EC"
+    },
+    {
+      "periodo": "2024",
+      "valor": 6,
+      "fuente": "https://www.ransomware.live/countrymap/EC"
+    },
+    {
+      "periodo": "2025",
+      "valor": 10,
+      "fuente": "https://www.ransomware.live/countrymap/EC"
+    },
+    {
+      "periodo": "2026",
+      "valor": 18,
+      "fuente": "https://www.ransomware.live/countrymap/EC"
+    }
+  ],
+  "ransomwareSectores": [
+    ["Sector público y municipios", 11],
+    ["Finanzas y seguros", 8],
+    ["Salud y farmacias", 7],
+    ["Comercio y servicios", 7],
+    ["Telecomunicaciones y tecnología", 5],
+    ["Transporte e industria", 5]
+  ],
+  "gruposActivos": [
+    ["The Gentlemen", 9],
+    ["LockBit", 8],
+    ["RansomHub", 6],
+    ["Qilin", 5],
+    ["BlackCat / ALPHV", 4],
+    ["Otros grupos", 11]
+  ],
+  "fuentes": [
+    {
+      "titulo": "Boletín Ciberdelincuencia en el Ecuador: panorama nacional (2022-2025)",
+      "organizacion": "Ministerio del Interior del Ecuador",
+      "fecha": "2026-08",
+      "url": "https://www.ministeriodelinterior.gob.ec/wp-content/uploads/downloads/2026/08/Boletin-Ciberdelincuencia-en-el-Ecuador-panorama-nacional.pdf"
+    },
+    {
+      "titulo": "Ransomware Victims in Ecuador (EC)",
+      "organizacion": "Ransomware.live",
+      "fecha": "2026-12",
+      "url": "https://www.ransomware.live/countrymap/EC"
+    },
+    {
+      "titulo": "Comunicados oficiales de sanciones LOPDP y Resolución SPDP-SPD-2026-0040-R",
+      "organizacion": "Superintendencia de Protección de Datos Personales (SPDP)",
+      "fecha": "2026-09",
+      "url": "https://www.spdp.gob.ec/prensa/"
+    },
+    {
+      "titulo": "Alertas y avisos de seguridad informática",
+      "organizacion": "EcuCERT (ARCOTEL)",
+      "fecha": "2026-12",
+      "url": "https://www.ecucert.gob.ec/alertas/"
+    }
+  ]
+}

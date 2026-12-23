@@ -1,16 +1,13 @@
 {
-  "id": "/",
-  "name": "brechas.es · Registro público de brechas de seguridad y exposición de datos personales en España",
-  "short_name": "brechas.es",
-  "lang": "es-ES",
+  "name": "brechas.ec",
+  "short_name": "brechas.ec",
+  "description": "Registro público de brechas de seguridad y datos personales en Ecuador",
   "start_url": "/",
-  "scope": "/",
-  "display": "minimal-ui",
+  "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

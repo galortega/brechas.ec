@@ -6,43 +6,43 @@ import Icon from '../components/Icon.astro'
 import { autor } from '../data/autor'
 const puntos = [
   [
-    'Información inmediata',
-    'Que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos personales. Que nos mantengan al día con información clara a medida que avance la investigación.',
+    'Notificación oportuna',
+    'Que las empresas e instituciones ecuatorianas cumplan los plazos de la LOPDP y la Resolución SPDP-SPD-2026-0040-R: 5 días para notificar a la SPDP y ARCOTEL, y 3 días para avisar con claridad a las personas afectadas.',
   ],
   [
-    'Transparencia',
-    'Queremos saber qué ha pasado, qué datos se han filtrado y qué medidas de seguridad han fallado. También qué se está haciendo para resolverlo y cómo se ha solucionado finalmente.',
+    'Transparencia técnica y verificable',
+    'Queremos saber qué ocurrió, qué categorías de datos se vieron comprometidas y qué medidas concretas se tomaron para contener el incidente.',
   ],
   [
-    'Información pública',
-    'Que durante un mes la empresa muestre un aviso grande y claro en su página principal, con la fecha y una explicación de lo ocurrido. Un correo o una publicación en redes sociales se pierden con facilidad.',
+    'Avisos públicos y accesibles',
+    'Que los comunicados sobre incidentes masivos se publiquen en un lugar visible del sitio oficial y no queden enterrados en correos aislados o comunicados efímeros en redes sociales.',
   ],
   [
-    'Sanciones ejemplares y proporcionales',
-    'Que las multas sean proporcionales a la facturación de la empresa cuando haya actuado con negligencia al proteger nuestros datos.',
+    'Sanciones proporcionales bajo la LOPDP',
+    'Que la SPDP mantenga una supervisión firme, transparente y con resoluciones públicas que incentiven la prevención real.',
   ],
   [
-    'Compensaciones a los afectados',
-    'Que podamos obtener una indemnización por los daños materiales o morales que nos cause una filtración sin tener que afrontar procesos judiciales interminables.',
+    'Registro público de vulneraciones',
+    'Que cualquier ciudadano en Ecuador pueda consultar qué entidades han sufrido brechas documentadas, qué datos estuvieron en riesgo y qué hacer para protegerse.',
   ],
   [
-    'Un registro público de filtraciones',
-    'Que cualquier persona pueda consultar qué empresas han sufrido brechas de seguridad, cuándo ocurrieron, qué gravedad tuvieron y qué medidas se tomaron.',
+    'Minimización de datos y copias de cédula',
+    'Que empresas y organismos dejen de exigir y acumular fotocopias de cédula, biometría o bases innecesarias que multiplican el daño cuando ocurre una filtración.',
   ],
   [
-    'Minimización de datos',
-    'Que las empresas dejen de recopilar y almacenar información personal que no necesitan.',
+    'Responsabilidad de proveedores y sector público',
+    'Que las entidades públicas y privadas respondan con el mismo rigor cuando una brecha se origina en un proveedor o contratista externo.',
   ],
   [
-    'Responsabilidad ante la reincidencia',
-    'Que las empresas que incumplen repetidamente sus obligaciones de seguridad afronten consecuencias más severas.',
+    'Educación y cultura preventiva',
+    'Que existan guías claras en lenguaje ciudadano para actuar ante filtraciones de cédula, cuentas bancarias, tarjetas o contraseñas en Ecuador.',
   ],
 ]
 ---
 
 <Layout
-  title="Manifiesto ciudadano por la protección de datos"
-  description="Ocho peticiones ciudadanas para que las empresas protejan nuestros datos y respondan cuando los exponen."
+  title="Manifiesto ciudadano por la protección de datos en Ecuador"
+  description="Ocho peticiones ciudadanas para que las entidades públicas y privadas en Ecuador protejan los datos personales y respondan con transparencia ante cada brecha."
 >
   <article class="letter">
     <div class="letterhead">
@@ -61,19 +61,20 @@ const puntos = [
       </svg>
       <h1>Manifiesto ciudadano</h1>
     </div>
-    <p>Tenemos que hablar. Necesitamos un cambio urgente en este país.</p>
+    <p>Ecuador necesita transparencia real cuando se exponen nuestros datos personales.</p>
     <p>
-      Otra semana, otro correo. Esta vez puede ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa.
-      Nos escriben para decirnos que nuestros datos han podido quedar expuestos.
+      Desde la filtración masiva de Novaestrat en 2019 hasta ataques de ransomware contra empresas públicas,
+      municipios, banca y sanciones recientes bajo la LOPDP, la ciudadanía suele enterarse tarde —o nunca— de
+      qué datos suyos circulan fuera de control.
     </p>
     <p>
-      Y no cualquier dato. En ocasiones es el DNI. En otras, hasta el número de la tarjeta, el código de
-      seguridad y la fecha de caducidad.
+      No se trata solo de correos electrónicos: muchas veces hablamos de números de cédula, RUC, placas,
+      historias clínicas, registros biométricos o datos financieros que no pueden cambiarse como una
+      contraseña.
     </p>
     <p>
-      Esto tiene que cambiar y tiene que cambiar ya. Sabemos que la seguridad informática perfecta no
-      existe. Pero eso no es excusa. Las grandes empresas que manejan los datos de millones de ciudadanos
-      deben asumir las consecuencias de no protegerlos adecuadamente.
+      La seguridad informática perfecta no existe, pero el silencio no puede ser la norma. Proteger la
+      información de millones de ecuatorianos exige prevención, rendición de cuentas y respuestas claras.
     </p>
     <h2>¿Qué pedimos?</h2>
     <ol>
@@ -84,28 +85,23 @@ const puntos = [
         </li>
       ))}
     </ol>
-    <p>
-      No pedimos que las empresas sean invulnerables. Pedimos que proteger nuestros datos deje de ser una
-      prioridad secundaria.
-    </p>
     <p class="closing">
-      Nuestros datos no son gratis. Nuestra privacidad no es negociable. Y nuestra seguridad no puede
-      depender de la buena voluntad de una empresa.
+      Nuestros datos no son gratis. Nuestra privacidad es un derecho constitucional en Ecuador y su defensa
+      empieza por la transparencia.
     </p>
     <div class="firma">
       <p>
-        Soy Miguel Ángel Durán, midudev, programador y divulgador. He creado brechas.es porque estoy
-        cansado de recibir estos correos. Lo pago todo yo y el código es abierto: cualquiera puede
-        revisarlo o corregirlo.
+        brechas.ec es un proyecto ciudadano de código abierto inspirado en{' '}
+        <Externo href={autor.upstream}>brechas.es</Externo> (licencia MIT). Cualquiera puede revisar sus
+        fuentes, proponer correcciones o aportar casos públicos documentados.
       </p>
       <p class="enlaces">
-        <Externo href={autor.linkedin}>LinkedIn</Externo>
-        <Externo href={autor.github}>GitHub</Externo>
-        <a href="/criterios/#responsable">Cómo se financia</a>
+        <Externo href={autor.github}>Repositorio en GitHub</Externo>
+        <a href="/criterios/">Criterios y rectificación</a>
       </p>
     </div>
     <a class="history" href="/#registro">
-      Consultar el registro de brechas <Icon name="arrow" />
+      Consultar el registro de brechas en Ecuador <Icon name="arrow" />
     </a>
   </article>
 </Layout>

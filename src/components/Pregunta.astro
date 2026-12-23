@@ -1,13 +1,11 @@
 ---
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
-import { asuntoSupresion, correo, modeloAepd, modeloSupresion, solicitud, supresion } from '../data/pregunta'
+import { asuntoSupresion, correo, portalDerechosSpdp, portalSpdp, solicitud, supresion } from '../data/pregunta'
 
 interface Props {
   nombre?: string
-  /** Correo de protección de datos de la entidad, si lo conocemos. */
   privacidad?: string | null
-  /** Fecha del aviso de la brecha. */
   aviso?: string
 }
 const { nombre, privacidad, aviso } = Astro.props
@@ -16,11 +14,11 @@ const textoSupresion = supresion(nombre, aviso)
 ---
 
 <section class="pregunta" id="preguntar" aria-labelledby="preguntar-titulo">
-  <h2 id="preguntar-titulo">Pregunta {nombre ? `a ${nombre}` : 'a la empresa'} qué tiene de ti</h2>
+  <h2 id="preguntar-titulo">Pregunta {nombre ? `a ${nombre}` : 'a la entidad'} qué datos tiene de ti</h2>
   <p>
-    Tienes derecho a saber qué datos tuyos guarda, para qué los usa y si una brecha te ha afectado. Si te
-    ha afectado, también qué consecuencias puede tener y qué ha hecho para reducirlas. La respuesta es
-    gratis y, por norma general, debe llegar en un mes.
+    La Ley Orgánica de Protección de Datos Personales (LOPDP) del Ecuador te da derecho a saber qué datos
+    tuyos conserva una entidad, para qué los usa y si una vulneración te afectó. El trámite es gratuito y
+    debe responderse en un plazo máximo de 15 días.
   </p>
   <div class="botones">
     {privacidad && (
@@ -34,41 +32,41 @@ const textoSupresion = supresion(nombre, aviso)
   </div>
   {!privacidad && (
     <p class="nota">
-      {nombre ? 'No tenemos el correo de su responsable de protección de datos.' : ''} Busca el correo en
-      la política de privacidad de su web. Suele empezar por «dpd», «dpo», «privacidad» o «protección de
-      datos».
+      {nombre ? 'Aún no consta un correo verificado de su Delegado de Protección de Datos.' : ''} Busca el
+      canal de contacto en la política de privacidad de su sitio web (suele empezar por «dpd», «dpo»,
+      «privacidad» o «datos»).
     </p>
   )}
   <details>
-    <summary>Ver el texto</summary>
+    <summary>Ver el texto de solicitud (LOPDP art. 13)</summary>
     <pre id="solicitud">{texto}</pre>
   </details>
   <p class="nota">
-    Es un resumen del <Externo href={modeloAepd}>modelo de la AEPD</Externo>. Escribe desde el correo con
-    el que te conoce la empresa y pon tu nombre antes de enviarlo. No mandes una copia de tu DNI si no te
-    la pide con un motivo. Si no contesta en un mes, puedes{' '}
-    <Externo href="https://sedeaepd.gob.es/">reclamar ante la AEPD</Externo>.
+    Basado en los derechos de acceso y notificación de la LOPDP. Escribe desde el correo con el que te
+    identifica la entidad y añade tu nombre antes de enviarlo. Si no responde en 15 días, puedes presentar un
+    reclamo ante la <Externo href={portalDerechosSpdp}>SPDP (Servicios en línea)</Externo>.
   </p>
 
-  <h3>Si ya no eres cliente, pide que borren tus datos</h3>
+  <h3>Si ya no eres cliente, pide la eliminación de tus datos</h3>
   <p>
-    Si ya no los necesita, tiene que borrarlos. Si la ley le obliga a guardar alguno, como las facturas,
-    debe decirte cuál y bloquearlo para que nadie lo use mientras tanto.
+    Si tus datos ya no son necesarios para la finalidad con la que se recabaron, puedes pedir su eliminación
+    bajo el artículo 15 de la LOPDP. Si existe una obligación legal de conservación (por ejemplo tributaria),
+    deben indicarte cuál es.
   </p>
   <div class="botones">
     {privacidad && (
       <a class="boton secundario" href={correo(privacidad, textoSupresion, asuntoSupresion)}>
-        <Icon name="mail" size={17} /> Pedir que borren mis datos
+        <Icon name="mail" size={17} /> Pedir eliminación de mis datos
       </a>
     )}
     <button class="boton secundario" type="button" data-copiar="supresion" hidden>Copiar el texto</button>
   </div>
   <details>
-    <summary>Ver el texto</summary>
+    <summary>Ver el texto de eliminación (LOPDP art. 15)</summary>
     <pre id="supresion">{textoSupresion}</pre>
   </details>
   <p class="nota">
-    Es un resumen del <Externo href={modeloSupresion}>modelo de la AEPD</Externo>. Si sigues siendo cliente,
-    primero tendrás que darte de baja.
+    Consulta más orientación sobre tus derechos en el portal de la{' '}
+    <Externo href={portalSpdp}>Superintendencia de Protección de Datos Personales (SPDP)</Externo>.
   </p>
 </section>

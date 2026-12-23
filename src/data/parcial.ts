@@ -9,6 +9,7 @@ import {
   type Distintivos,
   type Empresa,
   type Resumen,
+  type Verificacion,
 } from './registro'
 import { sinResultados } from './sin-resultados'
 import { conMarca } from './textos'
@@ -30,25 +31,25 @@ const logoHtml = (id: string, i: number) => {
   return `<img src="${src}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt="">`
 }
 
-function leyendaHtml(empresas: (Distintivos & { revisar?: string | null })[]) {
+function leyendaHtml(empresas: (Distintivos & { revisar?: string | null; verificacion?: Verificacion })[]) {
+  let reivindicado = false
   let pendiente = false
-  let ibex = false
   let publica = false
   let factura = false
   let participada = false
   for (const e of empresas) {
-    if (!pendiente && e.revisar) pendiente = true
-    if (!ibex && e.ibex35) ibex = true
+    if (!reivindicado && e.verificacion === 'reivindicado') reivindicado = true
+    if (!pendiente && e.revisar && e.verificacion !== 'reivindicado') pendiente = true
     if (!publica && e.publica) publica = true
     if (!factura && e.gran_empresa) factura = true
     if (!participada && e.participacion_publica) participada = true
-    if (pendiente && ibex && publica && factura && participada) break
+    if (reivindicado && pendiente && publica && factura && participada) break
   }
   const items: [string, string][] = []
+  if (reivindicado) items.push(['reivindicado', 'Reivindicado sin confirmación oficial'])
   if (pendiente) items.push(['pendiente', 'Alcance por confirmar'])
-  if (ibex) items.push(['ibex', 'IBEX 35'])
   if (publica) items.push(['publica', 'Sector público'])
-  if (factura) items.push(['factura', 'Factura +1.000 M€'])
+  if (factura) items.push(['factura', 'Gran empresa'])
   if (participada) items.push(['participada', 'Participación pública'])
   if (!items.length) return ''
   return `<ul class="leyenda-lista" aria-hidden="true">${items
@@ -56,25 +57,21 @@ function leyendaHtml(empresas: (Distintivos & { revisar?: string | null })[]) {
     .join('')}</ul>`
 }
 
-function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfirmar: boolean) {
-  const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
+function etiquetasIconosHtml(
+  empresa: Distintivos & { nombre: string },
+  porConfirmar: boolean,
+  verificacion?: Verificacion,
+) {
+  const { gran_empresa, publica, participacion_publica } = empresa
   const partes: string[] = []
-  if (porConfirmar)
+  if (verificacion === 'reivindicado')
+    partes.push(
+      `<span class="icono reivindicado" role="img" aria-label="Reivindicado sin confirmación oficial">${iconoUse('reivindicado', 17)}</span>`,
+    )
+  else if (porConfirmar)
     partes.push(
       `<span class="icono pendiente" role="img" aria-label="Alcance por confirmar">${iconoUse('pendiente', 17)}</span>`,
     )
-  if (ibex35) {
-    if (ibex35 === nombre)
-      partes.push(
-        `<span class="icono ibex-propia" role="img" aria-label="IBEX 35">${iconoUse('ibex', 17)}</span>`,
-      )
-    else {
-      const d = esc(`Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`)
-      partes.push(
-        `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('ibex', 17)}</span>`,
-      )
-    }
-  }
   if (publica) {
     const fija = publica === 'empresa' ? 'publica-empresa' : 'publica-organismo'
     const label = publica === 'empresa' ? 'Empresa pública' : 'Organismo público'
@@ -84,7 +81,7 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
   }
   if (gran_empresa)
     partes.push(
-      `<span class="icono factura" role="img" aria-label="Factura +1.000 M€">${iconoUse('factura', 17)}</span>`,
+      `<span class="icono factura" role="img" aria-label="Gran empresa">${iconoUse('factura', 17)}</span>`,
     )
   if (participacion_publica) {
     const d = esc('Participación pública: ' + participacion_publica)
@@ -98,7 +95,6 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
 const riesgoHtml = (nivel: Resumen['riesgo']) =>
   `<span class="risk level${riesgos.indexOf(nivel)}">${nivel}</span>`
 
-/** Respuesta HTML ligera para filtros y búsqueda en vivo (sin Layout, CSS inline ni JSON-LD). */
 export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, site: URL) {
   const porEmpresa = vista === 'empresas'
   const [brechas, sectores] = await Promise.all([datos.filtrar(filtros), datos.sectores()])
@@ -119,7 +115,7 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
     (brechas.length === 1 ? ' brecha en ' : ' brechas en ') +
     ids.size +
     (ids.size === 1 ? ' empresa' : ' empresas')
-  const descripcion = `${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`
+  const descripcion = `${titulo}: ${total} en Ecuador, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`
   const noindex = !!filtros.q || !brechas.length
   const path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/'
   const canonical = site.origin + path
@@ -137,13 +133,17 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
       .join('')
     resultados = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>Empresa</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
   } else {
-    const filas = brechas
-      .map(
-        (b, i) =>
-          `<a class="row grid" href="/brecha/${slug(b)}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, !!b.revisar)}</span></strong><span class="data">${esc(b.resumen)}</span>${riesgoHtml(b.riesgo)}</a>`,
-      )
-      .join('')
-    resultados = `<div id="brechas">${leyendaHtml(brechas)}${cabecera(filtros)}${filas}</div>`
+    const confirmadas = brechas.filter((b) => b.verificacion !== 'reivindicado')
+    const reivindicadas = brechas.filter((b) => b.verificacion === 'reivindicado')
+    const fila = (b: Resumen, i: number) =>
+      `<a class="row grid" href="/brecha/${slug(b)}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, !!b.revisar, b.verificacion)}</span></strong><span class="data">${esc(b.resumen)}</span>${riesgoHtml(b.riesgo)}</a>`
+    const bloqueConfirmadas = confirmadas.length
+      ? `${cabecera(filtros)}${confirmadas.map(fila).join('')}`
+      : ''
+    const bloqueReivindicadas = reivindicadas.length
+      ? `<div class="seccion-separada"><h3>Reivindicaciones de terceros — sin confirmación oficial</h3><p class="aclaracion-tier">Registros de monitores públicos de ransomware sin confirmación de la entidad ni de la SPDP.</p>${confirmadas.length ? '' : cabecera(filtros)}${reivindicadas.map(fila).join('')}</div>`
+      : ''
+    resultados = `<div id="brechas">${leyendaHtml(brechas)}${bloqueConfirmadas}${bloqueReivindicadas}</div>`
   }
 
   const head = noindex

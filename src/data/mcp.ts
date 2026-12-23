@@ -1,6 +1,6 @@
 import { leerDetalles, leerIndice, type Entrada } from './almacen'
 import { contiene, normalizar, palabras } from './busqueda'
-import type { Riesgo } from './registro'
+import type { Riesgo, Verificacion } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
 type Nivel = keyof typeof niveles
@@ -10,6 +10,14 @@ const nivelInverso: Record<Riesgo, Nivel> = {
   Medio: 'medium',
   Alto: 'high',
   'Muy alto': 'very_high',
+}
+
+const verificaciones = { confirmed: 'confirmado', claimed_unconfirmed: 'reivindicado' } as const
+type VerifApi = keyof typeof verificaciones
+const nombresVerif = Object.keys(verificaciones) as VerifApi[]
+const verifInversa: Record<Verificacion, VerifApi> = {
+  confirmado: 'confirmed',
+  reivindicado: 'claimed_unconfirmed',
 }
 
 const texto = { type: 'string' }
@@ -27,23 +35,28 @@ const objeto = <T extends Record<string, object>>(
 
 export const herramienta = {
   name: 'search_breaches',
-  title: 'Search public breach notices',
+  title: 'Search public breach notices in Ecuador',
   description:
-    'Search the public brechas.es register of documented data breaches affecting people in Spain. Combine optional filters and get the full notices with their public sources, newest notice first. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
+    'Search the public brechas.ec register of documented data breaches and clearly labeled third-party ransomware claims affecting Ecuadorian organizations. Combine optional filters and get full notices with their public sources, newest first. Notice text and source titles are in Spanish.',
   inputSchema: objeto(
     {
-      company: { ...busqueda, description: 'Words of a company or organisation name, in any order.' },
+      company: { ...busqueda, description: 'Words of an Ecuadorian company or public institution name, in any order.' },
       dateFrom: { ...dia, description: 'Earliest notice or publication date, inclusive (YYYY-MM-DD).' },
       dateTo: { ...dia, description: 'Latest notice or publication date, inclusive (YYYY-MM-DD).' },
       risk: {
         type: 'string',
         enum: nombres,
-        description: 'Editorial risk level estimated by brechas.es.',
+        description: 'Editorial risk level estimated by brechas.ec.',
+      },
+      verification: {
+        type: 'string',
+        enum: nombresVerif,
+        description: 'Filter by verification tier: confirmed (official/press/SPDP) or claimed_unconfirmed (third-party ransomware claim without official confirmation).',
       },
       affectedData: {
         ...busqueda,
         description:
-          'Words in the published description of affected data. All of them must appear, in any order. Use Spanish terms such as DNI, IBAN or historia clínica.',
+          'Words in the published description of affected data. Use Spanish terms such as cédula, RUC, cuenta bancaria, or salud.',
       },
       limit: {
         type: 'integer',
@@ -69,6 +82,11 @@ export const herramienta = {
         company: texto,
         notifiedOn: { ...dia, description: 'Date of the documented notice or publication.' },
         risk: { type: 'string', enum: nombres },
+        verificationStatus: {
+          type: 'string',
+          enum: nombresVerif,
+          description: 'Whether the incident is officially/publicly confirmed or an unconfirmed third-party ransomware claim.',
+        },
         dataSummary: texto,
         title: texto,
         scopePending: {
@@ -85,8 +103,7 @@ export const herramienta = {
             title: texto,
             url: {
               type: ['string', 'null'],
-              description:
-                'Null when the source is an email sent to customers and not published online.',
+              description: 'Null when the source is a private notice not published online.',
             },
           }),
         },
@@ -97,7 +114,6 @@ export const herramienta = {
   annotations: { readOnlyHint: true, openWorldHint: true },
 }
 
-/** Argumentos que no cumplen el esquema. El mensaje se devuelve al cliente. */
 export class ArgumentoInvalido extends Error {}
 
 function leer(argumentos: Record<string, unknown>) {
@@ -119,7 +135,6 @@ function leer(argumentos: Record<string, unknown>) {
     if (valor === undefined) return undefined
     const iso = typeof valor === 'string' && /^\d{4}-\d\d-\d\d$/.test(valor) ? valor : ''
     const real = new Date(iso)
-    // Date acepta días como el 30 de febrero y los pasa al mes siguiente.
     exigir(
       !Number.isNaN(real.getTime()) && real.toISOString().startsWith(iso),
       `${nombre} must be a valid date (YYYY-MM-DD).`,
@@ -135,10 +150,14 @@ function leer(argumentos: Record<string, unknown>) {
     return valor as number
   }
 
-  const { risk } = argumentos
+  const { risk, verification } = argumentos
   exigir(
     risk === undefined || nombres.includes(risk as Nivel),
     `risk must be one of: ${nombres.join(', ')}.`,
+  )
+  exigir(
+    verification === undefined || nombresVerif.includes(verification as VerifApi),
+    `verification must be one of: ${nombresVerif.join(', ')}.`,
   )
   const filtros = {
     empresa: buscado('company'),
@@ -146,6 +165,7 @@ function leer(argumentos: Record<string, unknown>) {
     desde: fecha('dateFrom'),
     hasta: fecha('dateTo'),
     riesgo: risk === undefined ? undefined : niveles[risk as Nivel],
+    verificacion: verification === undefined ? undefined : verificaciones[verification as VerifApi],
     limite: entero('limit', 5, 1, 20),
     salto: entero('offset', 0, 0, 100_000),
   }
@@ -154,7 +174,6 @@ function leer(argumentos: Record<string, unknown>) {
   return filtros
 }
 
-// Caché perezosa por ficha de los textos normalizados usados en búsquedas MCP.
 const nombresNorm = new WeakMap<Entrada, string>()
 const datosNorm = new WeakMap<Entrada, string>()
 const nombreDe = (b: Entrada) => {
@@ -169,18 +188,18 @@ const datosDe = (b: Entrada) => {
 }
 
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
-  const { empresa, datos, desde, hasta, riesgo, limite, salto } = leer(argumentos)
+  const { empresa, datos, desde, hasta, riesgo, verificacion, limite, salto } = leer(argumentos)
   const { brechas } = await leerIndice()
   const fin = salto + limite
   const pagina: Entrada[] = []
   let coincidencias = 0
   let hayMas = false
 
-  // brechas está ordenado por fecha DESC: corta en cuanto baja de «desde» o ya sabe si hay página siguiente.
   for (const b of brechas) {
     if (desde && b.fecha < desde) break
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
+    if (verificacion && b.verificacion !== verificacion) continue
     if (!contiene(nombreDe(b), empresa)) continue
     if (!contiene(datosDe(b), datos)) continue
     if (coincidencias >= salto && coincidencias < fin) pagina.push(b)
@@ -201,6 +220,7 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
         company: b.nombre,
         notifiedOn: b.fecha,
         risk: nivelInverso[b.riesgo],
+        verificationStatus: verifInversa[b.verificacion],
         dataSummary: b.resumen,
         title: b.titulo,
         scopePending: b.revisar !== null,

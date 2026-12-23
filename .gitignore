@@ -1,11 +1,8 @@
 node_modules/
-.astro/
 dist/
-.cloudflare/
-.env*
-.dev.vars*
-.DS_Store
+.astro/
+.env
+.env.*
 *.pem
-*.key
 config.local.json
-migrations/
+.DS_Store

@@ -1,39 +1,40 @@
-[![Portada de brechas.es con las últimas brechas del registro y la gráfica de notificaciones mensuales](.github/portada.png)](https://brechas.es)
+# brechas.ec
 
-# brechas.es
-
-Registro público de brechas de seguridad y exposición de datos personales en España. Cada ficha recoge la empresa, la fecha, los datos afectados, el nivel de riesgo y las fuentes públicas del caso.
-
-[Web](https://brechas.es) · [Manifiesto](https://brechas.es/manifiesto/) · [Avisar en privado](https://brechas.es/avisar/)
+Registro público ciudadano de brechas de seguridad y exposición de datos personales en Ecuador, derivado del proyecto de código abierto [`midudev/brechas.es`](https://github.com/midudev/brechas.es) (licencia MIT).
 
 ## Qué incluye
 
-- **Registro:** brechas y empresas con buscador y filtros por año y riesgo. Los [criterios](https://brechas.es/criterios/) explican cómo se verifican los casos.
-- **Estadísticas:** los informes mensuales de la Agencia Española de Protección de Datos (AEPD), con descarga en CSV y JSON.
-- **Avisos privados:** un formulario que cifra el mensaje en el navegador y funciona sin nombre ni correo.
+- **Registro verificable (Ecuador):** Fichas de empresas e instituciones ecuatorianas con buscador en vivo y filtros por año, riesgo, sector y reincidencia.
+- **Separación estricta de verificación:** Distingue visual y editorialmente entre **casos confirmados** (comunicados oficiales, sanciones de la SPDP, alertas de EcuCERT o prensa contrastada) y **reivindicaciones de terceros sin confirmación oficial** (por ejemplo, listados de `ransomware.live`), sin enlazar nunca a archivos filtrados ni portales `.onion` y con canal abierto de rectificación.
+- **Sanciones de la SPDP (`/sanciones/`):** Resoluciones sancionatorias públicas bajo la LOPDP (importes en USD).
+- **Plazos LOPDP (`/plazos/`):** Comparativa frente a los plazos de notificación de la LOPDP (art. 43) y la Resolución `SPDP-SPD-2026-0040-R` (5 días a la SPDP/ARCOTEL y 3 días a titulares).
+- **Estadísticas abiertas (`/estadisticas/`):** Compilado descargable en CSV y JSON de denuncias TIC del Ministerio del Interior, reivindicaciones en Ecuador en Ransomware.live y sanciones públicas de la SPDP.
+- **Guías ciudadanas para Ecuador (`/guias/`):** Qué hacer si se filtró tu cédula/RUC, cuenta bancaria, tarjeta, contraseña, teléfono o datos de salud, con modelos de solicitud de acceso y eliminación bajo la LOPDP.
+- **Mis empresas (`/mis-empresas/`):** Cruce 100 % local en el navegador sin cookies ni cuentas.
+- **Avisos privados cifrados (`/avisar/`):** Cifrado de extremo a extremo en el navegador (AES-GCM 256 + RSA-OAEP 3072) guardado por 30 días.
+- **Endpoint MCP (`/mcp`):** Herramienta pública `search_breaches` con filtro por empresa, fechas, riesgo, datos afectados y estado de verificación (`confirmed` / `claimed_unconfirmed`).
+- **Vigilancia semi-automatizada:** Flujo diario en GitHub Actions (`.github/workflows/vigilancia-brechas.yml`) que monitorea Ransomware.live (`EC`), SPDP y EcuCERT para abrir *triage issues* deduplicados para revisión humana.
 
-## MCP
-
-La herramienta `search_breaches` permite consultar el registro público de brechas.es. Busca por empresa u organismo, fecha del aviso, nivel de riesgo o datos afectados y devuelve las fichas con sus fuentes.
-
-### Codex
-
-```bash
-codex mcp add brechas-es --url https://brechas.es/mcp
-```
-
-### Claude Code
+## Desarrollo local
 
 ```bash
-claude mcp add --transport http brechas-es https://brechas.es/mcp
+bun install
+bun run build
+npm start
 ```
 
-## Colaborar
+Para sincronizar los datos de `migrations/` hacia Firestore:
 
-Puedes abrir una propuesta de cambio con una corrección, una mejora o un incidente **ya público**. Incluye la fuente. Las incidencias y las propuestas de cambio de GitHub son públicas. Para información confidencial consulta [SECURITY.md](.github/SECURITY.md).
+```bash
+npm run seed
+```
 
-Para instalar el proyecto, añadir un incidente o actualizar las estadísticas, sigue [DEVELOPMENT.md](DEVELOPMENT.md).
+Para probar el vigilante de fuentes en modo simulación:
+
+```bash
+node scripts/vigilancia.mjs --dry-run
+```
 
 ## Licencia
 
-El código se distribuye bajo la [licencia MIT](LICENSE). Los nombres y logotipos de las empresas pertenecen a sus titulares y se utilizan para identificar las fichas del registro. Los iconos que requieren atribución figuran en [public/logos/LICENSE.md](public/logos/LICENSE.md).
+Código bajo licencia **MIT**, derivado de [`midudev/brechas.es`](https://github.com/midudev/brechas.es).

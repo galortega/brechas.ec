@@ -9,27 +9,57 @@ import { fecha, slug, type Resumen } from '../data/registro'
 interface Props {
   brechas: Resumen[]
   filtros?: Filtros
-  /** Número de logos con carga prioritaria (0 cuando el listado queda debajo del primer pantallazo). */
   eager?: number
 }
 const { brechas, filtros = {}, eager = 6 } = Astro.props
+const confirmadas = brechas.filter((b) => b.verificacion !== 'reivindicado')
+const reivindicadas = brechas.filter((b) => b.verificacion === 'reivindicado')
 ---
 
 <div id="brechas">
   <Leyenda empresas={brechas} sprite />
-  <Fragment set:html={cabecera(filtros)} />
-  {brechas.map((b, i) => (
-    <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
-      <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
-      <strong>
-        <Logo id={b.empresa} size={28} loading={i < eager ? 'eager' : 'lazy'} fetchpriority="low" />
-        <span class="nombre">
-          {b.nombre}{' '}
-          <Etiquetas empresa={b} porConfirmar={!!b.revisar} iconos sprite />
-        </span>
-      </strong>
-      <span class="data">{b.resumen}</span>
-      <Riesgo nivel={b.riesgo} />
-    </a>
-  ))}
+  {confirmadas.length > 0 && (
+    <>
+      <Fragment set:html={cabecera(filtros)} />
+      {confirmadas.map((b, i) => (
+        <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
+          <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
+          <strong>
+            <Logo id={b.empresa} size={28} loading={i < eager ? 'eager' : 'lazy'} fetchpriority="low" />
+            <span class="nombre">
+              {b.nombre}{' '}
+              <Etiquetas empresa={b} porConfirmar={!!b.revisar} verificacion={b.verificacion} iconos sprite />
+            </span>
+          </strong>
+          <span class="data">{b.resumen}</span>
+          <Riesgo nivel={b.riesgo} />
+        </a>
+      ))}
+    </>
+  )}
+  {reivindicadas.length > 0 && (
+    <div class="seccion-separada" aria-labelledby="titulo-reivindicadas">
+      <h3 id="titulo-reivindicadas">Reivindicaciones de terceros — sin confirmación oficial</h3>
+      <p class="aclaracion-tier">
+        Estos avisos provienen de monitores públicos de grupos de ransomware (como Ransomware.live) y{' '}
+        <strong>no han sido confirmados por la entidad ni por la SPDP</strong>. Se muestran aparte con fines
+        preventivos y abiertos a <a href="/avisar/">rectificación</a>.
+      </p>
+      {!confirmadas.length && <Fragment set:html={cabecera(filtros)} />}
+      {reivindicadas.map((b, i) => (
+        <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
+          <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
+          <strong>
+            <Logo id={b.empresa} size={28} loading={i < 2 ? 'eager' : 'lazy'} fetchpriority="low" />
+            <span class="nombre">
+              {b.nombre}{' '}
+              <Etiquetas empresa={b} porConfirmar={!!b.revisar} verificacion={b.verificacion} iconos sprite />
+            </span>
+          </strong>
+          <span class="data">{b.resumen}</span>
+          <Riesgo nivel={b.riesgo} />
+        </a>
+      ))}
+    </div>
+  )}
 </div>
