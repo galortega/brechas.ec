@@ -38,3 +38,5 @@ node scripts/vigilancia.mjs --dry-run
 ## Licencia
 
 Código bajo licencia **MIT**, derivado de [`midudev/brechas.es`](https://github.com/midudev/brechas.es).
+
+El borrador de reclamo ante la SPDP (`public/borrador-reclamo-spdp.txt`) viene de la [Guía de brechas de datos en Ecuador](https://guia-brechas-ecuador.vercel.app/cartas/) y tiene licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).

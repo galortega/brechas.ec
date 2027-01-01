@@ -18,6 +18,8 @@ const spdp = 'https://www.spdp.gob.ec/'
 const ecucert = 'https://www.ecucert.gob.ec/'
 const superBancos = 'https://www.superbancos.gob.ec/'
 const fiscalia = 'https://www.fiscalia.gob.ec/'
+const borradorSpdp =
+  'El reclamo se presenta en el [formulario de solicitud de la SPDP](https://servicios.spdp.gob.ec/solicitud), que exige haber hecho antes tu pedido a la entidad. Para llenarlo, usa este [borrador](/borrador-reclamo-spdp.txt) de la [Guía de brechas de datos en Ecuador](https://guia-brechas-ecuador.vercel.app/cartas/) (CC BY 4.0).'
 
 export const guias: Record<Dato, Guia> = {
   dni: {
@@ -59,7 +61,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Reclama ante la SPDP',
-          `Si el responsable no atiende tu solicitud de rectificación o eliminación en el plazo de 15 días de la LOPDP, presenta un reclamo ante la [Superintendencia de Protección de Datos Personales](${spdp}).`,
+          `Si el responsable no atiende tu solicitud de rectificación o eliminación en el plazo de 15 días de la LOPDP, presenta un reclamo ante la [Superintendencia de Protección de Datos Personales](${spdp}). ${borradorSpdp}`,
         ],
       ],
     },
@@ -291,7 +293,7 @@ export const guias: Record<Dato, Guia> = {
       pasos: [
         [
           'Exige retirada y presenta reclamo ante la SPDP',
-          `Solicita la eliminación a los sitios donde aparezca tu información y presenta un reclamo ante la [Superintendencia de Protección de Datos Personales](${spdp}).`,
+          `Solicita la eliminación a los sitios donde aparezca tu información y presenta un reclamo ante la [Superintendencia de Protección de Datos Personales](${spdp}). ${borradorSpdp}`,
         ],
         [
           'Consulta acciones de reparación de daños',

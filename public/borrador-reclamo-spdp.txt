@@ -1,0 +1,46 @@
+Borrador para el formulario de solicitud de la SPDP. No se envía como carta.
+
+1. Quien reclama
+Nombres y apellidos: [TUS NOMBRES Y APELLIDOS COMPLETOS]
+Cédula o pasaporte: [TU NÚMERO DE CÉDULA O PASAPORTE]
+Correo electrónico: [TU CORREO]
+Teléfono: [TU TELÉFONO]
+Dirección del domicilio: [TU DIRECCIÓN]
+
+2. Contra quién reclamo
+Nombre o razón social: [NOMBRE DE LA ORGANIZACIÓN]
+RUC: [RUC DE LA ORGANIZACIÓN]
+Correo electrónico: [CORREO DE LA ORGANIZACIÓN]
+Teléfono: [TELÉFONO DE LA ORGANIZACIÓN]
+Dirección: [DIRECCIÓN DE LA ORGANIZACIÓN]
+
+3. Hechos
+El [FECHA DE ENVÍO] presenté a la organización, por [CANAL USADO], un requerimiento en el que pedí: [LO QUE PEDISTE]. La organización lo recibió el [FECHA DE RECEPCIÓN, SI LA SABES]. [ELIGE: No he recibido respuesta / La respuesta llegó fuera de plazo / Se negaron / Su respuesta vulnera mis derechos porque...]
+
+4. Fundamentos de derecho
+Artículos 62, 64 y 76 numeral 3 de la Ley Orgánica de Protección de Datos Personales (LOPDP), artículo 16 de su Reglamento General y artículos 15 y 16 del Reglamento de denuncias y solicitudes de la SPDP (resolución SPDP-SPDP-2024-0013-R y sus reformas). Derechos u obligaciones que considero vulnerados: [POR EJEMPLO: acceso, artículo 13 de la LOPDP; aviso al titular, artículo 46 de la LOPDP].
+
+5. Pruebas
+[COPIA DE MI REQUERIMIENTO Y SUS ANEXOS, PRUEBA DE ENVÍO, PRUEBA DE RECEPCIÓN SI USÉ OTRO CANAL, RESPUESTA SI LA HUBO, OTRAS PRUEBAS]
+
+6. Petición
+Solicito que se admita esta solicitud y se notifique al responsable; que se disponga que atienda mi requerimiento: [LO QUE PIDES EN CONCRETO]; que se dicten las medidas correctivas de los artículos 65 y 66 de la LOPDP que correspondan; y que se evalúe si corresponde iniciar el procedimiento sancionador.
+
+--- Fin del texto: no copies lo que sigue ---
+Esta plantilla es información general, no asesoría legal, y no la ha revisado un abogado. Adáptala a tu caso y comprueba la fuente oficial antes de usarla.
+Autoría: Guía de brechas de datos en Ecuador, https://guia-brechas-ecuador.vercel.app/cartas/
+Licencia: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es
+Fuente: Ley Orgánica de Protección de Datos Personales (texto de la SPDP, reformado el 22 de mayo de 2026). Leído el 28 de diciembre de 2026.
+https://www.spdp.gob.ec/docs/normativa/lopdp/lopdp/
+Fuente: Reglamento General de la ley. Leído el 28 de diciembre de 2026.
+https://www.spdp.gob.ec/docs/normativa/lopdp/reglamento-general-de-la-ley-organica-de-proteccion-de-datos-personales/
+Fuente: Reglamento de denuncias y solicitudes de la SPDP (resolución 2024-0013). Leído el 28 de diciembre de 2026.
+https://www.spdp.gob.ec/wp-content/uploads/2026/11/13-SPDP-SPDP-2024-0013-R-Reglamento-de-Denuncias-y-Solicitudes.pdf
+Fuente: Primera reforma de ese reglamento (resolución 2026-0003). Leído el 28 de diciembre de 2026.
+https://www.spdp.gob.ec/wp-content/uploads/2026/12/SPDP-SPD-2026-0003-R.pdf
+Fuente: SPDP, resolución 2026-0038 sobre denuncias y solicitudes. Leído el 28 de diciembre de 2026.
+https://www.spdp.gob.ec/wp-content/uploads/2026/10/SPSP-SPD-2026-0038-R-Reforma-Reglamento-de-Tramites-y-Denuncias-signed.pdf
+Fuente: Registro Oficial 376, 24 de septiembre de 2026 (índice). Leído el 28 de diciembre de 2026.
+https://www.registroficial.gob.ec/registro-oficial-no-376-16/
+Fuente: SPDP, formulario de solicitud. Leído el 28 de diciembre de 2026.
+https://servicios.spdp.gob.ec/solicitud
